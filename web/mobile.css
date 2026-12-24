@@ -1,0 +1,80 @@
+@media(max-width:760px){
+ :root{--pad:5vw}
+ header{padding:14px 0}
+ .logo,.appNav .logo{font-size:7.6vw}
+ .landingNav,header.appNav{font-size:18px}
+ .landingNav nav{display:none}
+ .menu,.mobile{display:inline-flex;align-items:center}
+ .landingNav nav.open{display:grid;position:absolute;z-index:6;top:75px;left:0;right:0;padding:5vw;background:var(--bone);border-bottom:var(--line)}
+ .hero{display:flex;flex-direction:column;padding-top:6vw;padding-bottom:7vw}
+ .hero h1{order:-1;font-size:16.6vw;margin:0 0 .28em;letter-spacing:-.067em}
+ .hero .verified{font-size:4.7vw}
+ .hero p{max-width:100%;font-size:4.45vw;margin:.65em 0}
+ .ticketWrap{order:1;position:relative;width:84vw;right:auto;top:auto;align-self:center;transform:rotate(-8deg);margin:6vw 0 10vw}
+ .ticket{font-size:3.95vw}
+ .hero .actions{order:2;font-size:1.14em;gap:.6em}
+ .hero .actions a,.actions .btn{width:100%;padding:.75em;text-align:center}
+ .hero .link{border:2px solid;text-decoration:none}
+ .ticker{font-size:17px;padding:13px 0}
+ .tracks h2,.process h2,.showcase h2{font-size:10vw}
+ .tracks .small,.wave,.desktop{display:none}
+ .track{font-size:5.8vw;grid-template-columns:12% 13% 68% 7%;padding:1em 0}
+ .track small,.track:hover small,.track:focus-visible small{font-size:3.3vw;grid-column:3;max-width:100%;padding:0;border:none;margin-top:.35em}
+ .track svg:last-child{grid-column:4;grid-row:1}
+ .sources{font-size:12px;line-height:2;padding:4vw}
+ .process .row{font-size:14px}
+ .coupons{grid-template-columns:1fr 1fr;margin:6vw 0}
+ .coupons .paper{padding:4vw;font-size:8vw}
+ .coupons .row{font-size:7vw}
+ .coupons svg{height:19vw}
+ .coupons p,.notice{font-size:3.45vw}
+ .notice{padding-top:4vw}
+ .notice svg{flex:none}
+ .showcase .btn,footer .row{font-size:3.6vw}
+ .schedule{font-size:3vw}
+ .schedule .stamp{display:none}
+ .schedule .stub{flex:none}
+ footer .row{flex-wrap:wrap}
+ footer .logo{font-size:15vw}
+ .appNav .logo{margin-right:auto;border:none}
+ .appNav nav{position:fixed;z-index:10;bottom:0;left:0;right:0;justify-content:space-around;gap:0;background:var(--bone);border-top:var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+ .appNav nav a{font-size:clamp(10px,2.9vw,15px);min-height:46px;text-align:center}
+ .appNav nav svg{display:block;margin:0 auto 5px;width:23px;height:23px}
+ article{padding:5vw 5vw 110px}
+ article h1,.search h1{font-size:10vw}
+ .demo{margin-bottom:1.4em}
+ .signin{padding-top:5vw}
+ .signin .paper{width:100%;flex-direction:column}
+ .signin .paper>div:first-child{width:100%;padding:7vw}
+ .signin .stamp{display:none}
+ .signin .stub{writing-mode:horizontal-tb;border:0;border-top:6px dotted var(--bone);gap:4vw}
+ .signin .barcode{height:7vw;width:40vw}
+ .fields,.columns,.exam,.split,.search{display:block}
+ .uploader.paper{max-width:100%;display:block}
+ .uploader .stub,.uploader>.barcode{display:none}
+ .uploader .bigIcon,.empty .bigIcon{height:25vw;margin:7vw auto}
+ .uploader .link{margin-bottom:1em}
+ .file{display:flex}
+ .scorebar{margin-top:8vw}
+ .lead{font-size:1.2em}
+ .ruler.paper{flex-direction:column-reverse;align-items:start;padding:6vw}
+ .ruler output{font-size:14vw}
+ .ruler label{width:100%;font-size:1em}
+ .ruler .stub{position:absolute;right:7%;top:9%;font-size:3vw}
+ .search input{width:100%;margin-bottom:.75em}
+ aside{border:0;padding:0}
+ #detail{position:relative;padding:7vw 0;max-height:none}
+ .empty .small{width:78vw;margin:8vw auto}
+ .small .ticket{font-size:3.55vw}
+ .empty h2,.exam>h2{font-size:7.5vw}
+ .record{grid-template-columns:1fr 1fr;font-size:.95em}
+ .columns>div+div{border:none;padding:0}
+ .exam .paper{font-size:3.6vw}
+ .exam .paper h2{font-size:5.4vw}
+ .exam .paper>div{padding:5vw}
+ .actions,.row{gap:.7em}
+ .table+.row{font-size:.92em}
+ .switch{font-size:1em!important}
+ [role=alert]{width:94%}
+ input,select,textarea,button,a{scroll-margin-bottom:100px}
+}
