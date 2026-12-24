@@ -8,6 +8,10 @@ Install Python 3.12 or 3.13 with PATH enabled. Double-click Start.cmd. First run
 
 To try the demo, choose Upload resume, enter a test email, then enter the local code shown on the page. Choose Use sample profile and Save and match. In Auto-apply review the matched roles, confirm the practice submission and expand a row in Applications to take Round 1. Demo mode displays login codes to anyone with local access. Use synthetic data only. It never sends applications or messages. Delete local account records in Profile.
 
+## Deploy on Render
+
+Create a Blueprint using `pluse24/pluse24/render.yaml`. It builds the frontend and Python service, runs in live mode, and stores SQLite data on a persistent disk. Set the required `RESEND_KEY` and `MAIL_FROM` values when prompted so sign-in codes can be delivered. The service uses Render's paid Starter plan for persistent storage.
+
 ## Code map
 
 - web/brand.jsx contains the landing page and ticket artwork. site.css, app.css and mobile.css control styling.
