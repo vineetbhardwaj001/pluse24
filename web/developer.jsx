@@ -3,6 +3,7 @@ import {ArrowRight,ArrowUpRight,ArrowLeft,Bookmark,BookOpen,BrainCircuit,Briefca
 import {Logo,go} from './brand.jsx'
 import './developer.css'
 import {ToolGuide,TutorPanel,LessonVideo} from './tool-learning.jsx'
+import {latestLearning,resumeCourse,activityWrites} from './learning-resume.js'
 
 const icons={ai:Cpu,backend:Server,cloud:Cloud,frontend:Code2,opensource:GitBranch,cpu:Cpu,server:Server,code:Code2,github:GitBranch,bot:Bot,link:LinkIcon,browser:PanelTop,layers:Layers}
 const Icon=({name,...props})=>{const C=icons[name]||Layers;return <C {...props}/>}
@@ -28,10 +29,10 @@ const Row=({icon:C,title,description,href,onClick,number,tag})=>{const content=<
 const list=(data,q)=>data.filter(x=>JSON.stringify(x).toLowerCase().includes(q.toLowerCase()))
 const courseName=(d,id)=>d.courses.find(c=>c.id===id)?.short||id
 const topicName=(d,id)=>d.topics.find(t=>t.id===id)?.name||id
-const firstLesson=(d,c)=>Math.min(c.modules.length-1,c.modules.findIndex((_,i)=>!(d.progress[c.id]||[]).includes(i))<0?c.modules.length-1:c.modules.findIndex((_,i)=>!(d.progress[c.id]||[]).includes(i)))
+const firstLesson=(d,c)=>resumeCourse(d,c).index
 function Today({d,state}){
- const c=d.courses[0],i=firstLesson(d,c)
- return <><section className="todayHero"><div><div className="mono">DAILY DASHBOARD {d.checked?<Badge>RESEARCHED</Badge>:<Badge>STARTER PICKS</Badge>}</div><h1>Your daily pulse<span>.</span></h1><p>Discover. Learn. Build. Get hired.</p></div><Art kind="dish"/></section><section className="todayGrid"><div><h2>Today’s Picks</h2>{d.topics.map((t,i)=><Row key={t.id} number={'0'+(i+1)} icon={icons[t.icon]||Layers} title={t.name} href={'#topic/'+t.id}/>)}</div><div className="todayTickets"><Ticket><Clock className="ticketClock"/><div><h3>DISCOVER<br/>TODAY’S PICKS</h3><a href="#feed">Explore today’s picks <ArrowRight/></a></div></Ticket><Ticket cream><Art kind="books"/><div><h3>CONTINUE LEARNING</h3><div className="mono">{c.short.toUpperCase()}</div><h4>{c.modules[i].title}</h4><Btn href={'#lesson/'+c.id+'/'+i}>Resume course <ArrowRight/></Btn></div></Ticket></div></section><div className="todayBottom"><strong>{state.jobs.length?'Fresh jobs? Find your match.':'No fresh jobs? Keep building.'} <em>///</em></strong><Btn href="#jobs"><Briefcase/> Browse jobs <ArrowRight/></Btn><Btn href="#practice"><Code2/> Practice Hub <ArrowRight/></Btn><Btn href="#tools"><Wrench/> Explore AI tools <ArrowRight/></Btn></div></>
+ const {course:c,index:i,started,complete,href}=latestLearning(d)
+ return <><section className="todayHero"><div><div className="mono">DAILY DASHBOARD {d.checked?<Badge>RESEARCHED</Badge>:<Badge>STARTER PICKS</Badge>}</div><h1>Your daily pulse<span>.</span></h1><p>Discover. Learn. Build. Get hired.</p></div><Art kind="dish"/></section><section className="todayGrid"><div><h2>Today’s Picks</h2>{d.topics.map((t,i)=><Row key={t.id} number={'0'+(i+1)} icon={icons[t.icon]||Layers} title={t.name} href={'#topic/'+t.id}/>)}</div><div className="todayTickets"><Ticket><Clock className="ticketClock"/><div><h3>DISCOVER<br/>TODAY’S PICKS</h3><a href="#feed">Explore today’s picks <ArrowRight/></a></div></Ticket><Ticket cream><Art kind="books"/><div><h3>{complete?'COURSE COMPLETED':started?'CONTINUE LEARNING':'START LEARNING'}</h3><div className="mono">{c.short.toUpperCase()}</div><h4>{c.modules[i].title}</h4><Btn href={href}>{complete?'Review course':started?'Resume course':'Start course'} <ArrowRight/></Btn></div></Ticket></div></section><div className="todayBottom"><strong>{state.jobs.length?'Fresh jobs? Find your match.':'No fresh jobs? Keep building.'} <em>///</em></strong><Btn href="#jobs"><Briefcase/> Browse jobs <ArrowRight/></Btn><Btn href="#practice"><Code2/> Practice Hub <ArrowRight/></Btn><Btn href="#tools"><Wrench/> Explore AI tools <ArrowRight/></Btn></div></>
 }
 function Topic({d,param,save}){
  const t=d.topics.find(x=>x.id===param)||d.topics[1],c=d.courses.find(x=>x.id===t.id)||d.courses[0],m=c.modules[0]
@@ -40,13 +41,13 @@ function Topic({d,param,save}){
 }
 function Academy({d}){
  const [q,setQ]=useState(''),[lang,setLang]=useState('All languages'),[level,setLevel]=useState('All levels')
- const c=d.courses[0],i=firstLesson(d,c),filtered=list(d.courses,q).filter(x=>level==='All levels'||x.level.toLowerCase().includes(level.toLowerCase()))
- return <><div className="academyHead"><Heading>Learning Academy.</Heading><SearchBox value={q} onChange={setQ} placeholder="Search courses, topics, or skills"/></div><div className="hubFilters"><div className="languageButtons"><strong>Language:</strong>{['Hindi','English'].map(x=><button className={lang===x?'selected':''} key={x} onClick={()=>{setLang(lang===x?'All languages':x);localStorage.setItem('p24-lang',x==='Hindi'?'hi':'en')}}>{x}</button>)}</div><Select label="Level" value={level} onChange={setLevel} options={['All levels','Beginner','Intermediate']}/></div><div className="academyTop">{filtered.includes(c)&&<Ticket><div><div className="mono">PULSE24 ACADEMY</div><h3>BACKEND<br/>DEVELOPMENT</h3><p>Beginner to intermediate · Self-paced</p><p><Layers/> Six modules</p><Btn href="#course/backend">View course <ArrowRight/></Btn></div><Art kind="backend"/></Ticket>}<div className="continueCard"><h2>Continue learning</h2><div><Art kind="backend"/><section><h3>{c.modules[i].title}</h3><p>Resume your learning where you left off.</p></section></div><Btn href={'#lesson/'+c.id+'/'+i}>Continue <ArrowRight/></Btn></div></div><div className="courseCards">{filtered.filter(x=>x!==c).map(x=><a href={'#course/'+x.id} className="collection" key={x.id}><div><div className="mono">COURSE COLLECTION</div><h3>{x.short.toUpperCase()}</h3><p>{d.topics.find(t=>t.id===x.id)?.description}</p><b>View learning path <ArrowRight/></b></div><Art kind={x.id}/></a>)}</div>{!filtered.length&&<p role="status">No matching courses.</p>}</>
+ const {course:c,index:i,started,complete,href}=latestLearning(d),filtered=list(d.courses,q).filter(x=>level==='All levels'||x.level.toLowerCase().includes(level.toLowerCase()))
+ return <><div className="academyHead"><Heading>Learning Academy.</Heading><SearchBox value={q} onChange={setQ} placeholder="Search courses, topics, or skills"/></div><div className="hubFilters"><div className="languageButtons"><strong>Language:</strong>{['Hindi','English'].map(x=><button className={lang===x?'selected':''} key={x} onClick={()=>{setLang(lang===x?'All languages':x);localStorage.setItem('p24-lang',x==='Hindi'?'hi':'en')}}>{x}</button>)}</div><Select label="Level" value={level} onChange={setLevel} options={['All levels','Beginner','Intermediate']}/></div><div className="academyTop">{filtered.includes(c)&&<Ticket><div><div className="mono">PULSE24 ACADEMY</div><h3>{c.short.toUpperCase()}</h3><p>{c.level} · Self-paced</p><p><Layers/> {c.modules.length} modules</p><Btn href={'#course/'+c.id}>View course <ArrowRight/></Btn></div><Art kind={c.id}/></Ticket>}<div className="continueCard"><h2>{complete?'Course completed':started?'Continue learning':'Start learning'}</h2><div><Art kind={c.id}/><section><h3>{c.modules[i].title}</h3><p>{complete?'Review your completed learning path.':started?'Resume your learning where you left off.':'Begin your first lesson.'}</p></section></div><Btn href={href}>{complete?'Review course':started?'Continue':'Start course'} <ArrowRight/></Btn></div></div><div className="courseCards">{filtered.filter(x=>x!==c).map(x=><a href={'#course/'+x.id} className="collection" key={x.id}><div><div className="mono">COURSE COLLECTION</div><h3>{x.short.toUpperCase()}</h3><p>{d.topics.find(t=>t.id===x.id)?.description}</p><b>View learning path <ArrowRight/></b></div><Art kind={x.id}/></a>)}</div>{!filtered.length&&<p role="status">No matching courses.</p>}</>
 }
 const moduleIcons=[Monitor,Code2,Database,ShieldCheck,Cloud,ClipboardCheck]
 function Course({d,c}){
  const [expanded,setExpanded]=useState(-1),[lang,setLang]=useState(localStorage.getItem('p24-lang')==='hi'?'Hindi':'English'),done=d.progress[c.id]||[]
- return <><section className="courseHero"><div><div className="mono"><a href="#academy">ACADEMY</a></div><Heading sub={c.level+' · Self-paced · '+c.modules.length+' modules'}>{c.title}.</Heading></div><Art kind="server"/><Select label="Language" value={lang} onChange={x=>{setLang(x);localStorage.setItem('p24-lang',x==='Hindi'?'hi':'en')}} options={['English','Hindi']}/></section><div className="courseLayout"><section><h3 className="mono">COURSE STRUCTURE</h3>{c.modules.map((m,i)=>{const C=moduleIcons[i%6];return <div key={m.title}><button className="hubRow moduleRow" aria-expanded={expanded===i} onClick={()=>setExpanded(expanded===i?-1:i)}><span className="rowNum">{String(i+1).padStart(2,'0')}</span><C className="hubRowIcon"/><strong>{m.title}</strong>{done.includes(i)?<Check/>:<ChevronDown/>}</button>{expanded===i&&<div className="moduleDetails"><p>{m.notes}</p><Btn href={'#lesson/'+c.id+'/'+i}>Open lesson <ArrowRight/></Btn></div>}</div>})}</section><aside><Ticket><div><h3>PULSE24</h3><h4>YOUR<br/>LEARNING<br/>PATH</h4><Art kind="backend"/><Btn solid href={'#lesson/'+c.id+'/'+firstLesson(d,c)}>{done.length?'Resume course':'Start course'} <ArrowRight/></Btn></div></Ticket><div className="requirements">{['Lessons','Assignments','Final assessment','Completion certificate'].map((x,i)=><div key={x}>{(i===3?d.certificates.some(z=>z.course===c.id):done.length===c.modules.length)?<Check className="green"/>:<span className="checkSquare"/>}{x}</div>)}</div></aside></div></>
+ return <><section className="courseHero"><div><div className="mono"><a href="#academy">ACADEMY</a></div><Heading sub={c.level+' · Self-paced · '+c.modules.length+' modules'}>{c.title}.</Heading></div><Art kind="server"/><Select label="Language" value={lang} onChange={x=>{setLang(x);localStorage.setItem('p24-lang',x==='Hindi'?'hi':'en')}} options={['English','Hindi']}/></section><div className="courseLayout"><section><h3 className="mono">COURSE STRUCTURE</h3>{c.modules.map((m,i)=>{const C=moduleIcons[i%6];return <div key={m.title}><button className="hubRow moduleRow" aria-expanded={expanded===i} onClick={()=>setExpanded(expanded===i?-1:i)}><span className="rowNum">{String(i+1).padStart(2,'0')}</span><C className="hubRowIcon"/><strong>{m.title}</strong>{done.includes(i)?<Check/>:<ChevronDown/>}</button>{expanded===i&&<div className="moduleDetails"><p>{m.notes}</p><Btn href={'#lesson/'+c.id+'/'+i}>Open lesson <ArrowRight/></Btn></div>}</div>})}</section><aside><Ticket><div><h3>PULSE24</h3><h4>YOUR<br/>LEARNING<br/>PATH</h4><Art kind="backend"/><Btn solid href={'#lesson/'+c.id+'/'+firstLesson(d,c)}>{done.length===c.modules.length?'Review course':resumeCourse(d,c).started?'Resume course':'Start course'} <ArrowRight/></Btn></div></Ticket><div className="requirements">{['Lessons','Assignments','Final assessment','Completion certificate'].map((x,i)=><div key={x}>{(i===3?d.certificates.some(z=>z.course===c.id):done.length===c.modules.length)?<Check className="green"/>:<span className="checkSquare"/>}{x}</div>)}</div></aside></div></>
 }
 function Lesson({d,c,index,api,state,refresh,run}){
  const m=c.modules[index],done=d.progress[c.id]||[],[lang,setLang]=useState(localStorage.getItem('p24-lang')||'en'),[panel,setPanel]=useState(''),[assignment,setAssignment]=useState(''),[answer,setAnswer]=useState(-1),[notice,setNotice]=useState('')
@@ -100,14 +101,29 @@ function Verify({d,param,api}){
 }
 export const hubPages=['home','topic','feed','academy','course','lesson','tools','tool','opensource','practice','certificates','verify']
 export function DeveloperHub({page,param,hash,state,api,run}){
- const [d,setD]=useState(null),[error,setError]=useState('')
- const refresh=async()=>setD(await api('developer'))
+ const [d,setD]=useState(null),[error,setError]=useState(''),[activityError,setActivityError]=useState('')
+ const refresh=async()=>{await activityWrites.get(state.user?.email)?.catch(()=>{});const next=await api('developer');setD(prev=>prev?.recent&&(!next.recent||prev.recent.updated>next.recent.updated)?{...next,recent:prev.recent}:next)}
  useEffect(()=>{refresh().catch(e=>setError(e.message))},[state.user?.email])
+ const loaded=!!d
+ useEffect(()=>{
+  if(!loaded||page!=='lesson'||!state.user?.email)return
+  const course=d.courses.find(x=>x.id===param),raw=hash.split('/')[2]
+  if(!course||!/^\d+$/.test(raw||'')||Number(raw)>=course.modules.length)return
+  setActivityError('')
+  let active=true
+  const email=state.user.email
+  const previous=activityWrites.get(email)||Promise.resolve()
+  const pending=previous.catch(()=>{}).then(()=>api('developer/activity',{course:course.id,module:Number(raw)}))
+  activityWrites.set(email,pending)
+  pending.then(({recent})=>{if(recent)setD(prev=>prev&&(!prev.recent||recent.updated>=prev.recent.updated)?{...prev,recent}:prev)}).catch(()=>{if(active)setActivityError('Could not save your recent lesson. Reopen this lesson to try again.')}).finally(()=>{if(activityWrites.get(email)===pending)activityWrites.delete(email)})
+  return ()=>{active=false}
+ },[loaded,page,param,hash,state.user?.email])
+
  const save=item=>{if(!state.user){go('login');return}run(async()=>{await api('developer/save',{item,saved:!d.saved.includes(item)});await refresh()})}
  if(error)return <div className="hubMain"><p role="status">{error}</p><Btn onClick={()=>{setError('');refresh().catch(e=>setError(e.message))}}>Retry</Btn></div>
  if(!d)return <div className="hubMain" role="status">Loading developer intelligence…</div>
  const c=d.courses.find(x=>x.id===param)||d.courses[0],index=Math.max(0,Math.min(c.modules.length-1,Math.floor(Number(hash.split('/')[2])||0)))
  const props={d,state,param,save,api,refresh,run,c,index}
  const Page={home:Today,topic:Topic,feed:Feed,academy:Academy,course:Course,lesson:Lesson,tools:Tools,tool:ToolGuide,opensource:OpenSource,practice:Practice,certificates:Certificates,verify:Verify}[page]
- return <div className="hubMain routeEnter" key={hash}><Page key={hash} {...props}/></div>
+ return <div className="hubMain routeEnter" key={hash}>{page==='lesson'&&activityError&&<p role="status">{activityError}</p>}<Page key={hash} {...props}/></div>
 }

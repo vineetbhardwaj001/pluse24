@@ -18,6 +18,9 @@ VERSION='1.0'
 
 def init(con):
     con.execute("CREATE TABLE IF NOT EXISTS learning(email text not null references users(email) on delete cascade, course text not null, module integer not null, assignment text not null, completed double precision not null, primary key(email,course,module))")
+    con.execute("CREATE TABLE IF NOT EXISTS learning_activity(email text not null references users(email) on delete cascade, course text not null, module integer not null, updated double precision not null, primary key(email,course))")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_learning_activity_recent ON learning_activity(email,updated DESC)")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_learning_completed_recent ON learning(email,completed DESC)")
     con.execute("CREATE TABLE IF NOT EXISTS certificates(id text primary key, email text not null references users(email) on delete cascade, name text not null, course text not null, version text not null, issued double precision not null, unique(email,course,version))")
     con.execute("CREATE TABLE IF NOT EXISTS developer_saved(email text not null references users(email) on delete cascade, item text not null, primary key(email,item))")
     con.execute("CREATE TABLE IF NOT EXISTS discovery_cache(key text primary key, payload text not null, checked double precision not null)")
@@ -26,6 +29,13 @@ def init(con):
 
 def public_courses():
     return [{**c,'modules':[{k:v for k,v in m.items() if k!='answer'} for m in c['modules']]} for c in DATA['courses']]
+
+def recent_learning(con, execute, email):
+    rows=execute(con,'SELECT course,module,updated FROM (SELECT course,module,updated FROM learning_activity WHERE email=? UNION ALL SELECT course,module,completed AS updated FROM learning WHERE email=?) AS history ORDER BY updated DESC',(email,email)).fetchall()
+    for course,module,updated in rows:
+        if course in COURSES and 0<=module<len(COURSES[course]['modules']):
+            return dict(course=course,module=module,updated=updated)
+    return None
 
 def setup(app, connection, execute, user, rate_limit):
     def cache_get(key):
@@ -80,17 +90,18 @@ def setup(app, connection, execute, user, rate_limit):
         discovered,tool_checked=cache_get('tools')
         base_names={x[0].lower() for x in CATALOG}
         extra=[x for x in (discovered or []) if x[0] and x[0].lower() not in base_names]
-        progress={}; saved=[]; certificates=[]
+        progress={}; saved=[]; certificates=[]; recent=None
         if u:
             with connection() as con:
                 for course,m in execute(con,'SELECT course,module FROM learning WHERE email=?',(u['email'],)).fetchall():progress.setdefault(course,[]).append(m)
+                recent=recent_learning(con,execute,u['email'])
                 saved=[x[0] for x in execute(con,'SELECT item FROM developer_saved WHERE email=?',(u['email'],)).fetchall()]
                 certificates=[cert(x) for x in execute(con,'SELECT id,name,course,version,issued FROM certificates WHERE email=? ORDER BY issued DESC',(u['email'],)).fetchall()]
         if daily:
             counts={t['id']:sum(x['topic']==t['id'] for x in daily) for t in DATA['topics']}
             topics=sorted(DATA['topics'],key=lambda t:-counts[t['id']])
         else:topics=DATA['topics']
-        return dict(topics=topics,courses=public_courses(),tools=extra+CATALOG,providers=tutor.providers(),tool_checked=tool_checked,feed=(daily or [])+DATA['feed'],checked=checked,progress=progress,saved=saved,certificates=certificates,youtube=bool(os.getenv('YOUTUBE_API_KEY')),research=bool(os.getenv('GEMINI_API_KEY')))
+        return dict(topics=topics,courses=public_courses(),tools=extra+CATALOG,providers=tutor.providers(),tool_checked=tool_checked,feed=(daily or [])+DATA['feed'],checked=checked,progress=progress,recent=recent,saved=saved,certificates=certificates,youtube=bool(os.getenv('YOUTUBE_API_KEY')),research=bool(os.getenv('GEMINI_API_KEY')))
     def find_guide(name):
         if not isinstance(name,str) or not 1<=len(name)<=150:return None
         guide=GUIDE_MAP.get(name.casefold())
@@ -136,6 +147,17 @@ def setup(app, connection, execute, user, rate_limit):
             if data.get('saved') is True:execute(con,'INSERT INTO developer_saved(email,item) VALUES(?,?) ON CONFLICT DO NOTHING',(u['email'],item))
             else:execute(con,'DELETE FROM developer_saved WHERE email=? AND item=?',(u['email'],item))
         return {'ok':True}
+    @app.post('/api/developer/activity')
+    def activity(req:Request,data:dict):
+        u=user(req); rate_limit(req,'learningactivity',120,60,u['email'])
+        course=COURSES.get(str(data.get('course'))); idx=data.get('module')
+        if not course or type(idx) is not int or not 0<=idx<len(course['modules']):
+            raise HTTPException(400,'Invalid course or lesson.')
+        with LOCK,connection() as con,con:
+            now=time.time()
+            execute(con,'INSERT INTO learning_activity(email,course,module,updated) VALUES(?,?,?,?) ON CONFLICT(email,course) DO UPDATE SET module=excluded.module,updated=excluded.updated WHERE learning_activity.updated<=excluded.updated',(u['email'],course['id'],idx,now))
+            recent=recent_learning(con,execute,u['email'])
+        return {'recent':recent}
     @app.post('/api/developer/complete')
     def complete(req:Request,data:dict):
         u=user(req);rate_limit(req,'learning',30,60,u['email'])

@@ -69,7 +69,7 @@ function App(){
  {error&&<div role="alert">{error} <button onClick={()=>state?warn(''):run(refresh)}>{state?'Dismiss':'Retry'}</button></div>}
  {busy&&<div role="status" className="loading">Working…</div>}
  {!state?<div className="loader"><Stamp/></div>:<main tabIndex={-1} id="content">
- {signin?<Login key={hash} {...props} redirect={async()=>{await refresh();go('home')}}/>:hub?<><HubNav page={page} state={state}/><DeveloperHub page={page} param={param} hash={hash} {...props}/></>:Page?<><HubNav page={page} state={state}/><article className={page==="profile"?"profileArticle routeEnter":"routeEnter"} key={hash}>{state.demo&&<small className="demo">LOCAL DEMO · Sample jobs and assessments · No external submissions</small>}<Page {...props}/></article></>:<Landing key='landing' state={state}/>}</main>}</>
+ {signin?<Login key={hash} {...props} redirect={async()=>{await refresh();go('home')}}/>:hub?<><HubNav page={page} state={state}/><DeveloperHub key={state.user?.email||'guest'} page={page} param={param} hash={hash} {...props}/></>:Page?<><HubNav page={page} state={state}/><article className={page==="profile"?"profileArticle routeEnter":"routeEnter"} key={hash}>{state.demo&&<small className="demo">LOCAL DEMO · Sample jobs and assessments · No external submissions</small>}<Page {...props}/></article></>:<Landing key='landing' state={state}/>}</main>}</>
 }
 createRoot(document.getElementById('root')).render(<App/>)
 import './mobile.css'
