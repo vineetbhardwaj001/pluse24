@@ -1,5 +1,5 @@
-import os,time,secrets,json,sqlite3,threading,random,re
-from contextlib import asynccontextmanager,closing
+import os,time,secrets,json,sqlite3,threading,random,re,hashlib,math
+from contextlib import asynccontextmanager,contextmanager
 from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI,Request,Response,HTTPException
@@ -16,13 +16,27 @@ DATABASE_URL=os.getenv('DATABASE_URL')
 LOCK=threading.RLock()
 feed=[]
 errors=[]
-codes={}
+PG_POOL=None
 
 def db():
     if DATABASE_URL:
         import psycopg
         return psycopg.connect(DATABASE_URL)
-    return sqlite3.connect(DB,timeout=10)
+    con=sqlite3.connect(DB,timeout=10)
+    con.execute('PRAGMA foreign_keys=ON')
+    return con
+
+@contextmanager
+def connection():
+    if DATABASE_URL and PG_POOL is not None:
+        with PG_POOL.connection() as con:
+            yield con
+        return
+    con=db()
+    try:
+        yield con
+    finally:
+        con.close()
 
 def execute(con,sql,params=()):
     if DATABASE_URL: sql=sql.replace('?','%s')
@@ -32,21 +46,68 @@ def refresh(stop):
     global feed,errors
     while not stop.is_set():
         feed,errors=c.fetch_jobs()
+        try:
+            with connection() as con,con:
+                execute(con,'DELETE FROM rate_limits WHERE window_start<?',(time.time()-86400,))
+        except Exception:
+            pass
         stop.wait(300)
 
 def init_db():
-    with closing(db()) as con,con:
+    with connection() as con,con:
         con.execute('CREATE TABLE IF NOT EXISTS users(email text primary key,data text)')
         con.execute('CREATE TABLE IF NOT EXISTS sessions(id text primary key,email text,expires double precision)')
+        con.execute('CREATE TABLE IF NOT EXISTS credentials(email text primary key references users(email) on delete cascade,salt text not null,digest text not null,created_at double precision not null)')
+        con.execute('CREATE TABLE IF NOT EXISTS rate_limits(key text primary key,window_start double precision not null,count integer not null)')
+        con.execute('CREATE INDEX IF NOT EXISTS idx_sessions_email_expires ON sessions(email,expires)')
+        con.execute('CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires)')
+        con.execute('CREATE INDEX IF NOT EXISTS idx_rate_limits_window ON rate_limits(window_start)')
         execute(con,'DELETE FROM sessions WHERE expires<?',(time.time(),))
+
+def password_digest(password,salt):
+    return hashlib.pbkdf2_hmac('sha256',password.encode('utf-8'),salt,600_000).hex()
+
+def check_password(password,salt,digest):
+    return secrets.compare_digest(password_digest(password,salt),digest)
+
+def rate_limit(req,scope,limit,window,email=None):
+    forwarded=req.headers.get('x-forwarded-for','')
+    client=(forwarded.split(',')[0].strip() if forwarded else (req.client.host if req.client else 'unknown'))
+    identity=email or client
+    key=hashlib.sha256(f'{scope}:{identity}'.encode()).hexdigest()
+    now=time.time()
+    with connection() as con,con:
+        row=execute(con,'''INSERT INTO rate_limits(key,window_start,count) VALUES(?,?,1)
+            ON CONFLICT(key) DO UPDATE SET
+              window_start=CASE WHEN rate_limits.window_start<=? THEN excluded.window_start ELSE rate_limits.window_start END,
+              count=CASE WHEN rate_limits.window_start<=? THEN 1 ELSE rate_limits.count+1 END
+            RETURNING count,window_start''',(key,now,now-window,now-window)).fetchone()
+    if row[0]>limit:
+        retry=max(1,math.ceil(window-(now-row[1])))
+        raise HTTPException(429,'Too many attempts. Try again shortly.',headers={'Retry-After':str(retry)})
+
+def new_session(email,response):
+    sid=secrets.token_urlsafe(32)
+    now=time.time()
+    with connection() as con,con:
+        execute(con,'insert into sessions values(?,?,?)',(sid,email,now+604800))
+    response.set_cookie('p24',sid,httponly=True,samesite='lax',secure=not DEMO,max_age=604800)
+    return {'ok':True}
 
 @asynccontextmanager
 async def lifespan(app):
+    global PG_POOL
+    if DATABASE_URL:
+        from psycopg_pool import ConnectionPool
+        PG_POOL=ConnectionPool(DATABASE_URL,min_size=1,max_size=5,timeout=8,open=True)
     init_db()
     stop=threading.Event()
     if not DEMO: threading.Thread(target=refresh,args=(stop,),daemon=True).start()
     yield
     stop.set()
+    if PG_POOL is not None:
+        PG_POOL.close()
+        PG_POOL=None
 
 app=FastAPI(lifespan=lifespan,docs_url=None,redoc_url=None,openapi_url=None)
 
@@ -56,7 +117,9 @@ async def headers(req,call):
         return JSONResponse({'detail':'Use the portal'},403)
     if DEMO and req.headers.get('host','').split(':')[0] not in ('localhost','127.0.0.1','testserver','portal'):
         return JSONResponse({'detail':'Demo mode is local only'},403)
-    if int(req.headers.get('content-length',0))>10485760:
+    try: content_length=int(req.headers.get('content-length',0))
+    except ValueError: return JSONResponse({'detail':'Invalid content length'},400)
+    if content_length>10485760:
         return JSONResponse({'detail':'10 MB maximum'},413)
     res=await call(req)
     res.headers.update({'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
@@ -68,13 +131,13 @@ def require(condition,msg,status=400):
     if not condition: raise HTTPException(status,msg)
 
 def user(req,optional=False):
-    with closing(db()) as con:
+    with connection() as con:
         row=execute(con,'select data from users join sessions using(email) where id=? and expires>?',(req.cookies.get('p24'),time.time())).fetchone()
     require(row or optional,'Please sign in',401)
     return json.loads(row[0]) if row else None
 
 def save(u):
-    with closing(db()) as con,con:
+    with connection() as con,con:
         execute(con,'update users set data=? where email=?',(json.dumps(u),u['email']))
 
 def visible(u):
@@ -87,43 +150,47 @@ def jobs():
 
 @app.get('/api/state')
 def state(req:Request):
+    rate_limit(req,'state:ip',300,60)
     u=user(req,True)
     return dict(demo=DEMO,user=visible(u),jobs=sorted([{**j,'match':c.match(u['profile'],j) if u else 0} for j in jobs()],key=lambda j:(-j['match'],-j['posted'])),errors=errors,tracks=c.TRACKS,stacks=c.STACKS,configured=DEMO or bool(list(c.sources())))
 
-@app.post('/api/login')
-def login(data:dict,response:Response):
+def valid_auth(data):
     email=str(data.get('email','')).strip().lower()
     require(len(email)<255 and re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+',email),'Enter a valid email')
-    now=time.time()
-    with LOCK:
-        for k in list(codes):
-            if codes[k][1]<now: del codes[k]
-        if 'code' not in data:
-            require(email not in codes or codes[email][1]-now<270,'Wait 30 seconds before requesting another code')
-            code=f'{secrets.randbelow(1000000):06d}'
-            codes[email]=[code,now+300,5]
-            if DEMO: return {'local':code}
-            try: delivery.mail(email,'Sign in to PULSE24',f'Your code is {code}. Valid for five minutes.')
-            except Exception:
-                codes.pop(email,None)
-                raise HTTPException(503,'Email delivery unavailable. Check provider settings.')
-            return {'sent':True}
-        record=codes.get(email)
-        require(record and record[2]>0,'Request a new code')
-        record[2]-=1
-        require(secrets.compare_digest(str(data['code']).encode(),record[0].encode()),'Invalid code')
-        del codes[email]
-        sid=secrets.token_urlsafe(32)
-        u=dict(email=email,profile={},apps=[],saved=[],threshold=60,prefs={'email':False,'whatsapp':False})
-        with closing(db()) as con,con:
-            execute(con,'insert into users(email,data) values(?,?) on conflict(email) do nothing',(email,json.dumps(u)))
-            execute(con,'insert into sessions values(?,?,?)',(sid,email,now+604800))
-        response.set_cookie('p24',sid,httponly=True,samesite='lax',secure=not DEMO,max_age=604800)
-        return {'ok':True}
+    password=data.get('password')
+    require(isinstance(password,str) and 12<=len(password)<=128,'Use a password between 12 and 128 characters')
+    return email,password
+
+@app.post('/api/register')
+def register(req:Request,data:dict,response:Response):
+    email,password=valid_auth(data)
+    rate_limit(req,'register:ip',8,3600)
+    rate_limit(req,'register:email',3,3600,email)
+    salt=secrets.token_bytes(16)
+    digest=password_digest(password,salt)
+    u=dict(email=email,profile={},apps=[],saved=[],threshold=60,prefs={'email':False,'whatsapp':False})
+    with LOCK,connection() as con,con:
+        cursor=execute(con,'insert into users(email,data) values(?,?) on conflict(email) do nothing',(email,json.dumps(u)))
+        require(cursor.rowcount==1,'An account already exists. Sign in instead.',409)
+        execute(con,'insert into credentials(email,salt,digest,created_at) values(?,?,?,?)',(email,salt.hex(),digest,time.time()))
+    return new_session(email,response)
+
+@app.post('/api/login')
+def login(req:Request,data:dict,response:Response):
+    email,password=valid_auth(data)
+    rate_limit(req,'login:ip',30,900)
+    rate_limit(req,'login:email',8,900,email)
+    with connection() as con:
+        row=execute(con,'select salt,digest from credentials where email=?',(email,)).fetchone()
+    valid=bool(row and check_password(password,bytes.fromhex(row[0]),row[1]))
+    if not valid:
+        if not row: password_digest(password,b'\0'*16)
+        raise HTTPException(401,'Email or password is incorrect')
+    return new_session(email,response)
 
 @app.post('/api/logout')
 def logout(req:Request,response:Response,data:dict):
-    with LOCK,closing(db()) as con,con:
+    with LOCK,connection() as con,con:
         if data.get('erase') is True:
             email=user(req)['email']
             execute(con,'delete from users where email=?',(email,))
@@ -134,6 +201,7 @@ def logout(req:Request,response:Response,data:dict):
 
 @app.post('/api/parse')
 async def parse(req:Request,ext:str):
+    rate_limit(req,'parse:ip',30,3600)
     user(req)
     data=await req.body()
     require(len(data)<=10485760,'10 MB maximum')
@@ -152,6 +220,7 @@ class Profile(BaseModel):
 
 @app.post('/api/profile')
 def profile(req:Request,data:Profile):
+    rate_limit(req,'profile:session',60,3600,req.cookies.get('p24','anonymous'))
     with LOCK:
         u=user(req)
         u['profile']=data.model_dump()
@@ -160,6 +229,7 @@ def profile(req:Request,data:Profile):
 
 @app.post('/api/settings')
 def settings(req:Request,data:dict):
+    rate_limit(req,'settings:session',120,3600,req.cookies.get('p24','anonymous'))
     with LOCK:
         u=user(req)
         if 'bookmark' in data:
@@ -181,6 +251,7 @@ def notify(u,items):
 
 @app.post('/api/apply')
 def apply(req:Request,data:dict):
+    rate_limit(req,'apply:session',20,3600,req.cookies.get('p24','anonymous'))
     with LOCK:
         u=user(req)
         require(u['profile'],'Save your resume first')
@@ -215,6 +286,7 @@ def apply(req:Request,data:dict):
 
 @app.post('/api/test')
 def test(req:Request,data:dict):
+    rate_limit(req,'test:session',90,3600,req.cookies.get('p24','anonymous'))
     with LOCK:
         u=user(req)
         a=next((x for x in u['apps'] if x['token']==data.get('token')),None)
@@ -242,5 +314,14 @@ def test(req:Request,data:dict):
         save(u)
         notify(u,[a])
         return {'done':True}
+
+@app.get('/health')
+def health():
+    try:
+        with connection() as con:
+            con.execute('SELECT 1')
+        return {'status':'ok','database':'ok'}
+    except Exception:
+        raise HTTPException(503,'Service temporarily unavailable')
 
 if (ROOT/'dist').exists(): app.mount('/',StaticFiles(directory=ROOT/'dist',html=True))

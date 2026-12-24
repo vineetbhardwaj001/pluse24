@@ -5,6 +5,7 @@ services:
     plan: free
     buildCommand: pip install -r requirements.txt && npm install && npm run build
     startCommand: python -m uvicorn server.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
     envVars:
       - key: MODE
         value: live
@@ -14,6 +15,8 @@ services:
         fromDatabase:
           name: pluse24-db
           property: connectionString
+      - key: PUBLIC_URL
+        value: https://pluse24.aarohai.cc
       - key: RESEND_KEY
         sync: false
       - key: MAIL_FROM

@@ -27,6 +27,9 @@ label{display:block;font-weight:700;margin:.6em 0}
 .signin .barcode{width:3vw;height:12vw}
 .signin .stamp{align-self:center;font-size:4.5vw;margin-right:3vw}
 .signin small,.signin button{display:block;margin-top:.75rem}
+.signin .btn{display:flex}
+.auth-toggle{min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:.2em}
+.signin #password-help{display:block;margin-top:.2em;font-weight:500}
 .uploader.paper{max-width:92%;margin:3vw auto;text-align:center;justify-content:space-between;align-items:center;border:2px dashed var(--red);min-height:29vw}
 .uploader>.barcode{height:19vw;width:4vw;margin:2vw}
 .uploader>div:nth-child(2){flex:1;padding:2vw 4vw}

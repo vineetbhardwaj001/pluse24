@@ -8,15 +8,15 @@ class Portal(unittest.TestCase):
     def setUp(self):
         temp=tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        scope=patch.multiple(m,DB=temp.name+'/test.db',DATABASE_URL=None,DEMO=True,codes={})
+        scope=patch.multiple(m,DB=temp.name+'/test.db',DATABASE_URL=None,PG_POOL=None,DEMO=True)
         scope.start()
         self.addCleanup(scope.stop)
         m.init_db()
         res=m.Response()
-        data={'email':'demo@example.org'}
-        code=m.login(data,res)['local']
-        m.login(dict(data,code=code),res)
-        self.req=SimpleNamespace(cookies={'p24':SimpleCookie(res.headers['set-cookie'])['p24'].value})
+        data={'email':'demo@example.org','password':'correct-horse-battery'}
+        req=SimpleNamespace(cookies={},headers={},client=SimpleNamespace(host='127.0.0.1'))
+        m.register(req,data,res)
+        self.req=SimpleNamespace(cookies={'p24':SimpleCookie(res.headers['set-cookie'])['p24'].value},headers={},client=SimpleNamespace(host='127.0.0.1'))
 
     def test_flow(self):
         req=self.req

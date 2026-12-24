@@ -13,16 +13,18 @@ async function api(path,data){
  return value
 }
 function Login({state,run,redirect}){
- const [stage,set]=useState(null)
+ const [mode,setMode]=useState('login')
  return <div className="signin"><div className="row"><Logo/><a href="#jobs">← Back to jobs</a></div>
  <form className="paper" onSubmit={e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget));run(async()=>{
- const res=await api('login',data)
- if(stage) await redirect(); else set(res)
- })}}><div><h1>Sign in</h1><p>Access your applications and Round 1 schedule.</p>
- <label>Email address<input name="email" type="email" required readOnly={!!stage} autoComplete="email"/></label>
- {stage&&<><label>{stage.local?'Local demo code: '+stage.local:'Check your email for a code'}<input name="code" required autoFocus inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}"/></label><button type="button" className="link" onClick={()=>set(null)}>Change email</button></>}
- <button className="btn black">{stage?'Sign in':'Continue'} <ArrowRight/></button>
- {state.demo&&<small>Local demo · use a test email. Codes appear here.</small>}</div><Stamp/><div className="stub orange"><div className="barcode"/>24h</div></form></div>
+ await api(mode==='register'?'register':'login',data)
+ await redirect()
+ })}}><div><h1>{mode==='register'?'Create account':'Sign in'}</h1><p>Access your applications and Round 1 schedule.</p>
+ <label>Email address<input name="email" type="email" required autoComplete="email" maxLength="254"/></label>
+ <label>Password<input name="password" type="password" required autoComplete={mode==='register'?'new-password':'current-password'} minLength="12" maxLength="128" aria-describedby="password-help"/></label>
+ <small id="password-help">Use 12–128 characters. No email verification is required.</small>
+ <button className="btn black">{mode==='register'?'Create account':'Sign in'} <ArrowRight/></button>
+ <button type="button" className="link auth-toggle" onClick={()=>setMode(mode==='register'?'login':'register')}>{mode==='register'?'Already have an account? Sign in':'New here? Create an account'}</button>
+ {state.demo&&<small>Local demo account. Use synthetic profile data.</small>}</div><Stamp/><div className="stub orange"><div className="barcode"/>24h</div></form></div>
 }
 const sample={name:'Sample Candidate',stream:'CSE',year:2027,cgpa:8,phone:'+919000000000',skills:['Node.js','React','SQL','DSA','Java','Python','RAG','CSS','DOM','JavaScript'],portfolio:''}
 function Resume({state,run,send}){
