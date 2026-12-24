@@ -42,3 +42,7 @@ MVP. Profile extraction uses patterns and a skill dictionary, so review fields b
 - Instagram: no scraping or automatic ingestion. Only approved official integrations should be added.
 - Free Render web instances sleep; a guaranteed daily background refresh requires an always-on service or an independently configured scheduler.
 - Build: npm run build. Deploy using existing Render service and PostgreSQL migrations run on startup. Check /health, /api/developer, then sign in and complete a lesson.
+
+### Tool field guides and AI tutor
+The directory includes 23 curated tool guides (all eight categories), practical setup checklists, prompt templates, model selection guidance, mini projects and knowledge checks. Signed-in users save setup progress in PostgreSQL. The AI tutor is available in both tool guides and academy lessons; it uses server-only GROQ_API_KEY / GROQ_MODEL and GEMINI_API_KEY / GEMINI_MODEL. Auto mode tries Groq first, then Gemini on provider failure. No model receives account data or secrets automatically. Questions are limited to 1200 characters, eight per signed-in user per hour, with IP and global caps.
+English starter videos are curated across all current modules. Configure YOUTUBE_API_KEY (YouTube Data API v3) for automatic Hindi/English discovery. Videos are played in the privacy-enhanced YouTube iframe on PULSE24, not downloaded or rehosted. Public links can also be entered manually. Availability depends on the creator's permissions.

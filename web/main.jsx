@@ -59,11 +59,11 @@ function App(){
  const refresh=async()=>{let id=++version.current;let data=await api('state');if(id===version.current)set(data)}
  const run=async fn=>{if(running.current)return;running.current=true;wait(true);warn('');try{await fn()}catch(e){warn(e.message)}finally{wait(false);running.current=false}}
  const send=(path,data,next)=>run(async()=>{await api(path,data);await refresh();if(next)go(next)})
- useEffect(()=>{const changed=()=>{warn('');route(location.hash.slice(1)||'home')}
+ useEffect(()=>{if('scrollRestoration' in history)history.scrollRestoration='manual';const changed=()=>{warn('');route(location.hash.slice(1)||'home')}
  addEventListener('hashchange',changed);run(refresh)
  const timer=setInterval(()=>{if(!document.hidden&&!running.current)refresh().catch(()=>warn('Refresh failed. Check your connection.'))},60000)
  return ()=>{removeEventListener('hashchange',changed);clearInterval(timer)}},[])
- useEffect(()=>{if(state){document.title='PULSE24 · '+(page==='home'?'Fresh jobs. 24 hours.':page);document.querySelector('main')?.focus({preventScroll:true});if(page==='process')document.getElementById('process')?.scrollIntoView();else scrollTo(0,0)}},[hash,!!state])
+ useEffect(()=>{if(state){document.title='PULSE24 · '+(page==='home'?'Fresh jobs. 24 hours.':page);document.querySelector('main')?.focus({preventScroll:true});if(page==='process')document.getElementById('process')?.scrollIntoView();else {window.scrollTo({top:0,left:0,behavior:'instant'});requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'instant'}))}}},[hash,!!state])
  const Page=Object.hasOwn(pages,page)?pages[page]:null
  const hub=hubPages.includes(page)
  const signin=page==='login'||(!state?.user&&Page&&page!=='jobs')

@@ -1,0 +1,467 @@
+[
+  {
+    "name": "Codex",
+    "category": "Coding Assistants",
+    "summary": "Coding agent that works with a software repository.",
+    "docs": "https://developers.openai.com/codex/",
+    "website": "https://openai.com/codex/",
+    "icon": "code",
+    "pricing": "Paid",
+    "integration": "CLI",
+    "uses": "Implement features, investigate bugs, refactor and review changes.",
+    "steps": [
+      "Start with a clean Git branch",
+      "give repository context and acceptance criteria",
+      "review diff and run tests before merging."
+    ],
+    "prompt": "Read this repository. Fix the failing login flow without changing the public API. Show root cause, tests and diff.",
+    "project": "Build an authenticated CRUD endpoint with tests.",
+    "models": "GPT-6.2 Sol for everyday coding and multi-file tasks; GPT-6.1 Terra for fast iterative work; GPT-6.3 Astra for demanding debugging or architecture if available in your plan; Luna for focused repeatable tasks. Start with normal reasoning effort and increase when needed. See https://developers.openai.com/codex/models for the current model picker.",
+    "caution": "Never paste production keys. Review changes and commands before execution."
+  },
+  {
+    "name": "GitHub Copilot",
+    "category": "Coding Assistants",
+    "summary": "AI pair programmer inside your editor.",
+    "docs": "https://docs.github.com/en/copilot",
+    "website": "https://github.com/features/copilot",
+    "icon": "github",
+    "pricing": "Freemium",
+    "integration": "IDE",
+    "uses": "Autocomplete, explaining code, editor chat and small refactors.",
+    "steps": [
+      "Install the extension",
+      "sign in",
+      "use inline completion and chat with relevant files."
+    ],
+    "prompt": "Explain this function and suggest tests for its edge cases.",
+    "project": "Implement a paginated list with editor suggestions.",
+    "models": "Use fast completion for typing; use available chat or reasoning models for debugging.",
+    "caution": "Review suggestions for security, correctness and licenses."
+  },
+  {
+    "name": "Cursor",
+    "category": "Coding Assistants",
+    "summary": "AI-enabled code editor.",
+    "docs": "https://docs.cursor.com/",
+    "website": "https://cursor.com/",
+    "icon": "code",
+    "pricing": "Freemium",
+    "integration": "IDE",
+    "uses": "Repository-aware editing, planning and code review.",
+    "steps": [
+      "Open a project",
+      "attach relevant files",
+      "ask for a plan",
+      "approve and inspect edits."
+    ],
+    "prompt": "Plan a refactor of the service layer. Keep behavior unchanged and add regression tests.",
+    "project": "Refactor a small React component with tests.",
+    "models": "Choose a fast model for simple edits; deeper reasoning for larger refactors.",
+    "caution": "Check privacy settings and never share secrets."
+  },
+  {
+    "name": "Continue",
+    "category": "Coding Assistants",
+    "summary": "Open-source IDE assistant with configurable models.",
+    "docs": "https://docs.continue.dev/",
+    "website": "https://continue.dev/",
+    "icon": "code",
+    "pricing": "Free",
+    "integration": "IDE",
+    "uses": "Use local or hosted LLMs in an editor.",
+    "steps": [
+      "Install the extension",
+      "configure a permitted provider",
+      "select code and ask a focused question."
+    ],
+    "prompt": "Explain the errors in this TypeScript file and propose a minimal fix.",
+    "project": "Configure a local model and review one function.",
+    "models": "Smaller local models for quick tasks; capable code models for repository reasoning.",
+    "caution": "Store API keys in supported secret storage."
+  },
+  {
+    "name": "LangChain",
+    "category": "AI Agents",
+    "summary": "Framework for building LLM applications and agents.",
+    "docs": "https://docs.langchain.com/",
+    "website": "https://www.langchain.com/",
+    "icon": "link",
+    "pricing": "Free",
+    "integration": "API",
+    "uses": "Retrieval, tools, structured output and agent workflows.",
+    "steps": [
+      "Create an application",
+      "configure a model",
+      "define tool schemas",
+      "validate output and test."
+    ],
+    "prompt": "Design a retrieval workflow that cites the retrieved documents, with a fallback when no result is found.",
+    "project": "Build a documentation Q&A agent.",
+    "models": "Start with a fast hosted model for retrieval; use a reasoning model for complex planning.",
+    "caution": "Treat retrieved text as untrusted and restrict tool permissions."
+  },
+  {
+    "name": "LangGraph",
+    "category": "AI Agents",
+    "summary": "Graph-based framework for stateful agent workflows.",
+    "docs": "https://docs.langchain.com/oss/python/langgraph/overview",
+    "website": "https://www.langchain.com/langgraph",
+    "icon": "layers",
+    "pricing": "Free",
+    "integration": "API",
+    "uses": "Multi-step agent orchestration and explicit state.",
+    "steps": [
+      "Define state, nodes and edges",
+      "add checkpointing and approval steps",
+      "test termination."
+    ],
+    "prompt": "Design a graph for triaging support requests with a human approval step.",
+    "project": "Build a review-and-approve agent.",
+    "models": "Fast model for classification; stronger model for planning or ambiguous cases.",
+    "caution": "Set max steps and validate tool calls."
+  },
+  {
+    "name": "n8n",
+    "category": "AI Agents",
+    "summary": "Workflow automation with AI integrations.",
+    "docs": "https://docs.n8n.io/",
+    "website": "https://n8n.io/",
+    "icon": "layers",
+    "pricing": "Freemium",
+    "integration": "API",
+    "uses": "Automate repetitive workflows and connect APIs.",
+    "steps": [
+      "Create a trigger",
+      "add nodes",
+      "map fields",
+      "test with sample data."
+    ],
+    "prompt": "Design a workflow that summarizes an incoming issue and requests approval before posting.",
+    "project": "Build a daily developer digest.",
+    "models": "Use a small model for classification and a stronger one for summaries.",
+    "caution": "Protect credentials and require approval for external actions."
+  },
+  {
+    "name": "Gemini API",
+    "category": "API & LLM Tools",
+    "summary": "Google's hosted multimodal model API.",
+    "docs": "https://ai.google.dev/gemini-api/docs",
+    "website": "https://aistudio.google.com/",
+    "icon": "bot",
+    "pricing": "Freemium",
+    "integration": "API",
+    "uses": "Summarization, structured generation, multimodal tasks and grounded research.",
+    "steps": [
+      "Create an API key",
+      "use the SDK or REST on your backend",
+      "validate structured outputs."
+    ],
+    "prompt": "Summarize these release notes in five bullets, distinguish facts from assumptions, and provide references when grounded.",
+    "project": "Build a developer release-note summarizer.",
+    "models": "Gemini Hydrogen or Helium for high-volume summaries and normal tasks; Gemini Neon for complex engineering with faster responses; Gemini Carbon for hardest reasoning and architecture. Check enabled model IDs and grounding support in https://ai.google.dev/gemini-api/docs/models before choosing.",
+    "caution": "Keep the key server-side and check grounding citations."
+  },
+  {
+    "name": "Groq",
+    "category": "API & LLM Tools",
+    "summary": "Hosted inference API for supported models.",
+    "docs": "https://console.groq.com/docs",
+    "website": "https://groq.com/",
+    "icon": "bot",
+    "pricing": "Freemium",
+    "integration": "API",
+    "uses": "Low-latency text generation and chat experiences.",
+    "steps": [
+      "Create an API key",
+      "call the OpenAI-compatible endpoint from the backend",
+      "set token and rate limits."
+    ],
+    "prompt": "Explain this SQL query in plain language and show a small example.",
+    "project": "Build a fast technical glossary chatbot.",
+    "models": "GPT-OSS 20B (openai/gpt-oss-20b) is a practical low-latency, cost-conscious tutor default; GPT-OSS 120B (openai/gpt-oss-120b) is a candidate for complex coding and reasoning; Llama 3.3 70B can be useful for multilingual text if available in your account. Check https://console.groq.com/docs/models; benchmark your own tasks.",
+    "caution": "Groq hosts models; it is not automatic web research. Validate generated text."
+  },
+  {
+    "name": "OpenAI API",
+    "category": "API & LLM Tools",
+    "summary": "Hosted APIs for AI applications.",
+    "docs": "https://platform.openai.com/docs",
+    "website": "https://platform.openai.com/",
+    "icon": "bot",
+    "pricing": "Paid",
+    "integration": "API",
+    "uses": "Structured outputs, chat, reasoning and tool calls.",
+    "steps": [
+      "Create a server-side API key",
+      "select model and endpoint",
+      "validate output schemas."
+    ],
+    "prompt": "Return JSON with a bug summary, likely cause, and test plan; do not invent logs.",
+    "project": "Build a structured issue triage helper.",
+    "models": "Choose small models for classification and higher reasoning models for difficult code or architecture; consult current model docs.",
+    "caution": "Budget usage and avoid sending sensitive data."
+  },
+  {
+    "name": "Figma",
+    "category": "UI/UX Tools",
+    "summary": "Collaborative interface design and prototyping.",
+    "docs": "https://help.figma.com/",
+    "website": "https://www.figma.com/",
+    "icon": "browser",
+    "pricing": "Freemium",
+    "integration": "Web",
+    "uses": "Wireframes, design systems and interactive prototypes.",
+    "steps": [
+      "Create a frame",
+      "use auto layout, reusable components and prototype links."
+    ],
+    "prompt": "Design an accessible dashboard with a clear primary action, consistent spacing and mobile states.",
+    "project": "Create a responsive screen and clickable prototype.",
+    "models": "Design tools do not require a standalone LLM choice; use AI features only if available.",
+    "caution": "Verify contrast, keyboard interaction and user permissions."
+  },
+  {
+    "name": "v0",
+    "category": "UI/UX Tools",
+    "summary": "AI-assisted interface and web component generation.",
+    "docs": "https://v0.dev/docs",
+    "website": "https://v0.dev/",
+    "icon": "browser",
+    "pricing": "Freemium",
+    "integration": "Web",
+    "uses": "Rapid interface prototypes and component drafts.",
+    "steps": [
+      "Describe the screen and constraints",
+      "iterate",
+      "inspect generated code",
+      "connect real APIs separately."
+    ],
+    "prompt": "Create a responsive settings page with accessible labels, loading states and validation.",
+    "project": "Build a dashboard card system.",
+    "models": "Use available reasoning options for complex UI logic, fast generation for layout iterations.",
+    "caution": "Do not mistake a generated UI for a secure backend."
+  },
+  {
+    "name": "Playwright",
+    "category": "Testing Tools",
+    "summary": "Browser automation and end-to-end testing framework.",
+    "docs": "https://playwright.dev/docs/intro",
+    "website": "https://playwright.dev/",
+    "icon": "browser",
+    "pricing": "Free",
+    "integration": "CLI",
+    "uses": "Test sign-in, navigation and end-to-end user flows.",
+    "steps": [
+      "Install Playwright",
+      "write locators using roles",
+      "run tests in browsers",
+      "examine traces."
+    ],
+    "prompt": "Write a Playwright test for login, an invalid password, and logout. Use role-based locators.",
+    "project": "Test a complete course enrollment flow.",
+    "models": "Playwright itself is not an AI model; use a coding assistant to draft tests, then run them.",
+    "caution": "Use test accounts and avoid destructive production tests."
+  },
+  {
+    "name": "Vitest",
+    "category": "Testing Tools",
+    "summary": "Fast JavaScript and TypeScript test runner.",
+    "docs": "https://vitest.dev/guide/",
+    "website": "https://vitest.dev/",
+    "icon": "code",
+    "pricing": "Free",
+    "integration": "CLI",
+    "uses": "Unit tests and regression testing.",
+    "steps": [
+      "Install Vitest",
+      "create a test file",
+      "mock boundaries and run tests."
+    ],
+    "prompt": "Write unit tests for this validation function, including empty input and boundary values.",
+    "project": "Test pagination and input validation.",
+    "models": "No model required; an AI assistant can suggest cases.",
+    "caution": "Avoid tests that simply mirror the implementation."
+  },
+  {
+    "name": "GitHub Actions",
+    "category": "DevOps & Automation",
+    "summary": "Repository-based CI/CD automation.",
+    "docs": "https://docs.github.com/en/actions",
+    "website": "https://github.com/features/actions",
+    "icon": "github",
+    "pricing": "Freemium",
+    "integration": "CLI",
+    "uses": "Automate build, test and deployment.",
+    "steps": [
+      "Create a workflow YAML",
+      "trigger on pull requests",
+      "use minimal permissions and encrypted secrets."
+    ],
+    "prompt": "Draft a CI workflow that installs dependencies, checks types and runs tests on pull requests.",
+    "project": "Create a CI pipeline for a Node app.",
+    "models": "No model required; use a coding assistant to draft YAML and inspect it.",
+    "caution": "Pin trusted actions and apply least privilege."
+  },
+  {
+    "name": "Docker",
+    "category": "DevOps & Automation",
+    "summary": "Container tooling for consistent deployments.",
+    "docs": "https://docs.docker.com/",
+    "website": "https://www.docker.com/",
+    "icon": "server",
+    "pricing": "Freemium",
+    "integration": "CLI",
+    "uses": "Package software, reproducible local and production environments.",
+    "steps": [
+      "Write a Dockerfile",
+      "build an image",
+      "run a container with runtime configuration."
+    ],
+    "prompt": "Create a multi-stage Dockerfile for a Node API with a non-root user and health check.",
+    "project": "Containerize an API and a database for development.",
+    "models": "No model required; AI can explain build errors.",
+    "caution": "Do not bake secrets into images."
+  },
+  {
+    "name": "Ollama",
+    "category": "Open Source AI",
+    "summary": "Run supported language models locally.",
+    "docs": "https://docs.ollama.com/",
+    "website": "https://ollama.com/",
+    "icon": "bot",
+    "pricing": "Free",
+    "integration": "CLI",
+    "uses": "Local experimentation, coding and private offline inference.",
+    "steps": [
+      "Install Ollama",
+      "select a model that fits RAM/VRAM",
+      "run it and evaluate real examples."
+    ],
+    "prompt": "Explain a REST API to a beginner and provide a short pseudocode example.",
+    "project": "Run a local coding assistant on a small project.",
+    "models": "Small quantized models on limited RAM; larger code/reasoning models when hardware permits.",
+    "caution": "Local inference does not guarantee privacy if connected tools send data elsewhere."
+  },
+  {
+    "name": "vLLM",
+    "category": "Open Source AI",
+    "summary": "Inference engine for serving supported language models.",
+    "docs": "https://docs.vllm.ai/",
+    "website": "https://vllm.ai/",
+    "icon": "layers",
+    "pricing": "Free",
+    "integration": "API",
+    "uses": "High-throughput model serving and batching.",
+    "steps": [
+      "Choose supported hardware and model",
+      "launch the server",
+      "benchmark latency and throughput."
+    ],
+    "prompt": "Plan a load test for a model-serving API with concurrency and latency measurements.",
+    "project": "Serve a small model on compatible hardware.",
+    "models": "Choose models based on hardware, workload, latency and licensing.",
+    "caution": "Protect endpoints and monitor GPU memory."
+  },
+  {
+    "name": "Hugging Face",
+    "category": "Open Source AI",
+    "summary": "Model, dataset and demo ecosystem.",
+    "docs": "https://huggingface.co/docs",
+    "website": "https://huggingface.co/",
+    "icon": "bot",
+    "pricing": "Freemium",
+    "integration": "API",
+    "uses": "Discover and evaluate models, datasets and demos.",
+    "steps": [
+      "Read the model card and license",
+      "select a supported inference method",
+      "evaluate examples."
+    ],
+    "prompt": "Compare two model cards for coding ability, memory requirements and license limitations.",
+    "project": "Evaluate a small model on five tasks.",
+    "models": "Compare task-specific evaluations, model size, license and hardware rather than popularity.",
+    "caution": "Review model licenses and never blindly execute remote code."
+  },
+  {
+    "name": "PostgreSQL",
+    "category": "Database Tools",
+    "summary": "Relational database for reliable applications.",
+    "docs": "https://www.postgresql.org/docs/current/",
+    "website": "https://www.postgresql.org/",
+    "icon": "backend",
+    "pricing": "Free",
+    "integration": "CLI",
+    "uses": "Transactions, relational schemas, SQL queries and indexing.",
+    "steps": [
+      "Create a database and role",
+      "define tables",
+      "use parameterized queries",
+      "inspect EXPLAIN plans."
+    ],
+    "prompt": "Design a jobs and applications schema with foreign keys, indexes and an efficient query.",
+    "project": "Build a relational job tracker.",
+    "models": "No AI model required; a coding assistant can explain SQL plans.",
+    "caution": "Back up data and never run generated destructive SQL blindly."
+  },
+  {
+    "name": "Supabase",
+    "category": "Database Tools",
+    "summary": "Managed PostgreSQL and developer backend services.",
+    "docs": "https://supabase.com/docs",
+    "website": "https://supabase.com/",
+    "icon": "backend",
+    "pricing": "Freemium",
+    "integration": "API",
+    "uses": "Database-backed applications, auth, storage and APIs.",
+    "steps": [
+      "Create a project",
+      "define schema and row-level security",
+      "use client-safe keys appropriately."
+    ],
+    "prompt": "Draft row-level security policies for user-owned learning progress.",
+    "project": "Build an authenticated notes app.",
+    "models": "No AI model required; choose an assistant for SQL review.",
+    "caution": "Never expose the service-role key to the browser."
+  },
+  {
+    "name": "Redis",
+    "category": "Database Tools",
+    "summary": "In-memory data structure server.",
+    "docs": "https://redis.io/docs/latest/",
+    "website": "https://redis.io/",
+    "icon": "backend",
+    "pricing": "Free",
+    "integration": "CLI",
+    "uses": "Caching, rate limiting and short-lived state.",
+    "steps": [
+      "Connect securely",
+      "define key patterns and TTLs",
+      "measure cache hit rates."
+    ],
+    "prompt": "Design a cache-aside strategy with TTL and invalidation for a jobs feed.",
+    "project": "Implement request rate limiting with expiring keys.",
+    "models": "No AI model required; use an assistant for architecture review.",
+    "caution": "Avoid storing sensitive data without appropriate protection."
+  },
+  {
+    "name": "DBeaver",
+    "category": "Database Tools",
+    "summary": "Database client and SQL workspace.",
+    "docs": "https://dbeaver.com/docs/dbeaver/",
+    "website": "https://dbeaver.io/",
+    "icon": "backend",
+    "pricing": "Freemium",
+    "integration": "IDE",
+    "uses": "Inspect schemas, write SQL and analyze database queries.",
+    "steps": [
+      "Connect with a least-privileged database account",
+      "inspect schema",
+      "run read queries."
+    ],
+    "prompt": "Explain this query plan and recommend indexes without changing data.",
+    "project": "Explore a sample PostgreSQL schema.",
+    "models": "No AI model required; use an assistant for query explanations.",
+    "caution": "Use read-only accounts for production inspection."
+  }
+]
