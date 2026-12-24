@@ -6,7 +6,7 @@ const Button=({children,onClick,disabled=false})=><button type="button" classNam
 const External=({href,children})=><a className="outLink" target="_blank" href={href} rel="noopener noreferrer">{children} <ArrowUpRight/></a>
 
 export function TutorPanel({d,state,api,context,suggestions=[]}){
- const [question,setQuestion]=useState(''),[language,setLanguage]=useState('Hinglish'),[provider,setProvider]=useState('auto'),[answer,setAnswer]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('')
+ const [question,setQuestion]=useState(''),[language,setLanguage]=useState(state.user?.prefs?.language||'English'),[provider,setProvider]=useState('auto'),[answer,setAnswer]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('')
  const providers=d.providers||[]
  const ask=async e=>{
   e.preventDefault();if(busy)return;setBusy(true);setError('');setAnswer(null)
@@ -24,7 +24,7 @@ function GuideTicket({guide}){
  return <div className="fieldTicket" aria-hidden="true"><div className="ticketPerforation"/><div className="ticketVertical">ADMISSION<br/>TICKET</div><div className="fieldTicketHeader"><strong>PULSE24</strong><span>AI TOOLS</span></div><div className="retroComputer"><div className="retroMonitor"><div className="retroScreen"><span>&gt; {terminal}_</span></div><div className="retroGrill"/><div className="retroLight"/></div><div className="retroKeyboard">{Array.from({length:32},(_,i)=><i key={i}/>)}</div></div><div className="fieldTicketNumber">24</div><div className="fieldTicketStripes"/></div>
 }
 function SidebarTutor({guide,d,state,api,promptRequest,onPromptResult}){
- const [language,setLanguage]=useState('Hinglish'),[provider,setProvider]=useState('auto'),[question,setQuestion]=useState(''),[messages,setMessages]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState('')
+ const [language,setLanguage]=useState(state.user?.prefs?.language||'English'),[provider,setProvider]=useState('auto'),[question,setQuestion]=useState(''),[messages,setMessages]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState('')
  const busyRef=useRef(false),lastRequest=useRef(0),listRef=useRef(null)
  const providers=d.providers||[],available=providers.length>0&&!!state.user
  const ask=async(text,simulate=false)=>{

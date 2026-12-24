@@ -5,6 +5,8 @@ import {Landing,Logo,Stamp,go} from './brand.jsx'
 import {Jobs,Auto,Review,Tracker,Round} from './workspace.jsx'
 import './site.css'
 import {HubNav,DeveloperHub,hubPages} from './developer.jsx'
+import {AccountProfile} from './profile.jsx'
+import {resolveRoute} from './routes.js'
 
 async function api(path,data){
  const file=data instanceof Blob
@@ -13,18 +15,15 @@ async function api(path,data){
  if(!r.ok) throw Error(Array.isArray(value.detail)?value.detail[0].loc.at(-1)+' · '+value.detail[0].msg:value.detail)
  return value
 }
-function Login({state,run,redirect}){
- const [mode,setMode]=useState('login')
- return <div className="signin"><div className="row"><Logo/><a href="#jobs">← Back to jobs</a></div>
- <form className="paper" onSubmit={e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget));run(async()=>{
- await api(mode==='register'?'register':'login',data)
- await redirect()
- })}}><div><h1>{mode==='register'?'Create account':'Sign in'}</h1><p>Access your applications and Round 1 schedule.</p>
+function Login({state,run,redirect,page}){
+ const register=page==='signup'
+ return <div className="signin routeEnter"><div className="row"><Logo/><a href="#landing">Back to landing</a></div>
+ <form className="paper" onSubmit={e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget));run(async()=>{await api(register?'register':'login',data);await redirect()})}}><div><h1>{register?'Create account.':'Sign in.'}</h1><p>Your daily developer research, courses, tools and career opportunities.</p>
  <label>Email address<input name="email" type="email" required autoComplete="email" maxLength="254"/></label>
- <label>Password<input name="password" type="password" required autoComplete={mode==='register'?'new-password':'current-password'} minLength="12" maxLength="128" aria-describedby="password-help"/></label>
- <small id="password-help">Use 12–128 characters. No email verification is required.</small>
- <button className="btn black">{mode==='register'?'Create account':'Sign in'} <ArrowRight/></button>
- <button type="button" className="link auth-toggle" onClick={()=>setMode(mode==='register'?'login':'register')}>{mode==='register'?'Already have an account? Sign in':'New here? Create an account'}</button>
+ <label>Password<input name="password" type="password" required autoComplete={register?'new-password':'current-password'} minLength="12" maxLength="128" aria-describedby="password-help"/></label>
+ <small id="password-help">Use 12-128 characters. No email verification is required.</small>
+ <button className="btn black">{register?'Create account':'Sign in'} <ArrowRight/></button>
+ <a className="link auth-toggle" href={register?'#login':'#signup'}>{register?'Already have an account? Sign in':'New here? Create an account'}</a>
  {state.demo&&<small>Local demo account. Use synthetic profile data.</small>}</div><Stamp/><div className="stub orange"><div className="barcode"/>24h</div></form></div>
 }
 const sample={name:'Sample Candidate',stream:'CSE',year:2027,cgpa:8,phone:'+919000000000',skills:['Node.js','React','SQL','DSA','Java','Python','RAG','CSS','DOM','JavaScript'],portfolio:''}
@@ -42,37 +41,35 @@ function Resume({state,run,send}){
  {state.demo&&<button className="link" onClick={()=>edit(sample)}>Use sample profile</button>}</div><div className="stub orange"><Stamp/></div></div>}
  <section className="scorebar"><h2>How matching works</h2><div/><div className="row"><small>Skills 80 points</small><small>Eligibility up to 20 points</small></div></section></>
 }
-function Profile({state,send}){
- const u=state.user
- return <><h1>Profile.</h1><h2>{u.profile.name}</h2><p>{u.email}</p><div className="actions"><a className="btn" href="#resume">Edit resume</a><button className="outline" onClick={()=>send('logout',{},'home')}>Sign out</button></div><h2>Notifications</h2><Preferences {...{state,send}}/><h2>Privacy</h2><p>Delete your profile, saved jobs and application history on this portal. This cannot recall applications already sent to employers.</p><button className="outline" onClick={()=>confirm('Permanently delete your portal data?')&&send('logout',{erase:true},'home')}>Delete my data</button></>
-}
 export function Preferences({state,send,threshold=state.user.threshold}){
  const u=state.user
  return <div>{[['email',Mail,'Email'],['whatsapp',MessageCircle,'WhatsApp']].map(([key,Icon,title])=><label className="switch" key={key}><Icon/>{title}<input type="checkbox" role="switch" checked={u.prefs[key]} onChange={e=>send('settings',{...u.prefs,threshold,[key]:e.target.checked})}/></label>)}</div>
 }
-const pages={jobs:Jobs,auto:Auto,review:Review,applications:Tracker,round:Round,resume:Resume,profile:Profile}
+const pages={jobs:Jobs,auto:Auto,review:Review,applications:Tracker,round:Round,resume:Resume,profile:AccountProfile}
 const nav=[['jobs','Jobs',Search],['resume','Resume',FileText],['auto','Auto-apply',Zap],['applications','Applications',Layers],['round','Round 1',CircleChevronRight]]
 function App(){
- const [hash,route]=useState(location.hash.slice(1)||'home'),[state,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false)
+ const [rawHash,route]=useState(location.hash.slice(1)),[state,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false)
  const running=useRef(false),version=useRef(0)
+ const hash=state?resolveRoute(rawHash,!!state.user):rawHash
  const [page,param]=hash.split('/')
  const refresh=async()=>{let id=++version.current;let data=await api('state');if(id===version.current)set(data)}
  const run=async fn=>{if(running.current)return;running.current=true;wait(true);warn('');try{await fn()}catch(e){warn(e.message)}finally{wait(false);running.current=false}}
  const send=(path,data,next)=>run(async()=>{await api(path,data);await refresh();if(next)go(next)})
- useEffect(()=>{if('scrollRestoration' in history)history.scrollRestoration='manual';const changed=()=>{warn('');route(location.hash.slice(1)||'home')}
+ useEffect(()=>{if('scrollRestoration' in history)history.scrollRestoration='manual';const changed=()=>{warn('');route(location.hash.slice(1))}
  addEventListener('hashchange',changed);run(refresh)
  const timer=setInterval(()=>{if(!document.hidden&&!running.current)refresh().catch(()=>warn('Refresh failed. Check your connection.'))},60000)
  return ()=>{removeEventListener('hashchange',changed);clearInterval(timer)}},[])
- useEffect(()=>{if(state){document.title='PULSE24 · '+(page==='home'?'Fresh jobs. 24 hours.':page);document.querySelector('main')?.focus({preventScroll:true});if(page==='process')document.getElementById('process')?.scrollIntoView();else {window.scrollTo({top:0,left:0,behavior:'instant'});requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'instant'}))}}},[hash,!!state])
+ useEffect(()=>{if(state){document.title='PULSE24 · '+(page==='landing'||page==='process'?'Discover. Learn. Build. Get hired.':page==='home'?'Your daily pulse':page);document.querySelector('main')?.focus({preventScroll:true});if(page==='process')document.getElementById('process')?.scrollIntoView();else {window.scrollTo({top:0,left:0,behavior:'instant'});requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'instant'}))}}},[hash,!!state])
+ useEffect(()=>{if(state&&rawHash!==hash){history.replaceState(null,'',location.pathname+location.search+'#'+hash);route(hash)}},[state,rawHash,hash])
  const Page=Object.hasOwn(pages,page)?pages[page]:null
  const hub=hubPages.includes(page)
- const signin=page==='login'||(!state?.user&&Page&&page!=='jobs')
- const props={state,run,send,param,api,refresh}
+ const signin=page==='login'||page==='signup'
+ const props={state,run,send,param,api,refresh,page}
  return <><a className="skip" href="#content" onClick={e=>{e.preventDefault();document.querySelector('main')?.focus()}}>Skip to content</a>
  {error&&<div role="alert">{error} <button onClick={()=>state?warn(''):run(refresh)}>{state?'Dismiss':'Retry'}</button></div>}
  {busy&&<div role="status" className="loading">Working…</div>}
  {!state?<div className="loader"><Stamp/></div>:<main tabIndex={-1} id="content">
- {signin?<Login key={hash} {...props} redirect={async()=>{await refresh();go(page==='login'?'jobs':hash)}}/>:hub?<><HubNav page={page} state={state}/><DeveloperHub page={page} param={param} hash={hash} {...props}/></>:Page?<><HubNav page={page} state={state}/><article key={hash}>{state.demo&&<small className="demo">LOCAL DEMO · Sample jobs and assessments · No external submissions</small>}<Page {...props}/></article></>:<Landing state={state}/>}</main>}</>
+ {signin?<Login key={hash} {...props} redirect={async()=>{await refresh();go('home')}}/>:hub?<><HubNav page={page} state={state}/><DeveloperHub page={page} param={param} hash={hash} {...props}/></>:Page?<><HubNav page={page} state={state}/><article className={page==="profile"?"profileArticle routeEnter":"routeEnter"} key={hash}>{state.demo&&<small className="demo">LOCAL DEMO · Sample jobs and assessments · No external submissions</small>}<Page {...props}/></article></>:<Landing key='landing' state={state}/>}</main>}</>
 }
 createRoot(document.getElementById('root')).render(<App/>)
 import './mobile.css'

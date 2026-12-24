@@ -173,7 +173,7 @@ def register(req:Request,data:dict,response:Response):
     rate_limit(req,'register:email',3,3600,email)
     salt=secrets.token_bytes(16)
     digest=password_digest(password,salt)
-    u=dict(email=email,profile={},apps=[],saved=[],threshold=60,prefs={'email':False,'whatsapp':False})
+    u=dict(email=email,profile={},apps=[],saved=[],threshold=60,prefs={'email':False,'whatsapp':False,'language':'English'})
     with LOCK,connection() as con,con:
         cursor=execute(con,'insert into users(email,data) values(?,?) on conflict(email) do nothing',(email,json.dumps(u)))
         require(cursor.rowcount==1,'An account already exists. Sign in instead.',409)
@@ -216,6 +216,7 @@ async def parse(req:Request,ext:str):
 
 class Profile(BaseModel):
     name:str=Field(min_length=1,max_length=100)
+    education:str=Field(default='',max_length=30)
     cgpa:float=Field(ge=0,le=10)
     stream:str=Field(max_length=60)
     year:int=Field(ge=1990,le=2100)
@@ -228,7 +229,9 @@ def profile(req:Request,data:Profile):
     rate_limit(req,'profile:session',60,3600,req.cookies.get('p24','anonymous'))
     with LOCK:
         u=user(req)
-        u['profile']=data.model_dump()
+        profile_data=data.model_dump()
+        if 'education' not in data.model_fields_set:profile_data['education']=u.get('profile',{}).get('education','')
+        u['profile']=profile_data
         save(u)
     return {}
 
@@ -245,7 +248,9 @@ def settings(req:Request,data:dict):
         else:
             require(isinstance(data.get('threshold'),int) and 40<=data['threshold']<=90,'Invalid threshold')
             u['threshold']=data['threshold']
-            u['prefs']={k:data.get(k) is True for k in ('email','whatsapp')}
+            language=data.get('language',u.get('prefs',{}).get('language','English'))
+            require(language in ('English','Hinglish'),'Invalid language preference')
+            u['prefs']={**{k:data.get(k) is True for k in ('email','whatsapp')},'language':language}
         save(u)
     return {}
 
