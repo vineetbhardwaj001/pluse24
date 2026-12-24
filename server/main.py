@@ -12,13 +12,21 @@ ROOT=Path(__file__).resolve().parents[1]
 load_dotenv(ROOT/'.env')
 DEMO=os.getenv('MODE','demo')=='demo'
 DB=os.getenv('DATABASE','pluse24.db')+('.demo' if DEMO else '.live')
+DATABASE_URL=os.getenv('DATABASE_URL')
 LOCK=threading.RLock()
 feed=[]
 errors=[]
 codes={}
 
 def db():
+    if DATABASE_URL:
+        import psycopg
+        return psycopg.connect(DATABASE_URL)
     return sqlite3.connect(DB,timeout=10)
+
+def execute(con,sql,params=()):
+    if DATABASE_URL: sql=sql.replace('?','%s')
+    return con.execute(sql,params)
 
 def refresh(stop):
     global feed,errors
@@ -27,12 +35,10 @@ def refresh(stop):
         stop.wait(300)
 
 def init_db():
-    with closing(db()) as con:
-        con.executescript('''
-        CREATE TABLE IF NOT EXISTS users(email text primary key,data text);
-        CREATE TABLE IF NOT EXISTS sessions(id text primary key,email text,expires real);
-        DELETE FROM sessions WHERE expires<unixepoch();
-        ''')
+    with closing(db()) as con,con:
+        con.execute('CREATE TABLE IF NOT EXISTS users(email text primary key,data text)')
+        con.execute('CREATE TABLE IF NOT EXISTS sessions(id text primary key,email text,expires double precision)')
+        execute(con,'DELETE FROM sessions WHERE expires<?',(time.time(),))
 
 @asynccontextmanager
 async def lifespan(app):
@@ -63,13 +69,13 @@ def require(condition,msg,status=400):
 
 def user(req,optional=False):
     with closing(db()) as con:
-        row=con.execute('select data from users join sessions using(email) where id=? and expires>?',(req.cookies.get('p24'),time.time())).fetchone()
+        row=execute(con,'select data from users join sessions using(email) where id=? and expires>?',(req.cookies.get('p24'),time.time())).fetchone()
     require(row or optional,'Please sign in',401)
     return json.loads(row[0]) if row else None
 
 def save(u):
     with closing(db()) as con,con:
-        con.execute('update users set data=? where email=?',(json.dumps(u),u['email']))
+        execute(con,'update users set data=? where email=?',(json.dumps(u),u['email']))
 
 def visible(u):
     if not u: return None
@@ -110,8 +116,8 @@ def login(data:dict,response:Response):
         sid=secrets.token_urlsafe(32)
         u=dict(email=email,profile={},apps=[],saved=[],threshold=60,prefs={'email':False,'whatsapp':False})
         with closing(db()) as con,con:
-            con.execute('insert or ignore into users values(?,?)',(email,json.dumps(u)))
-            con.execute('insert into sessions values(?,?,?)',(sid,email,now+604800))
+            execute(con,'insert into users(email,data) values(?,?) on conflict(email) do nothing',(email,json.dumps(u)))
+            execute(con,'insert into sessions values(?,?,?)',(sid,email,now+604800))
         response.set_cookie('p24',sid,httponly=True,samesite='lax',secure=not DEMO,max_age=604800)
         return {'ok':True}
 
@@ -120,9 +126,9 @@ def logout(req:Request,response:Response,data:dict):
     with LOCK,closing(db()) as con,con:
         if data.get('erase') is True:
             email=user(req)['email']
-            con.execute('delete from users where email=?',(email,))
-            con.execute('delete from sessions where email=?',(email,))
-        else: con.execute('delete from sessions where id=?',(req.cookies.get('p24'),))
+            execute(con,'delete from users where email=?',(email,))
+            execute(con,'delete from sessions where email=?',(email,))
+        else: execute(con,'delete from sessions where id=?',(req.cookies.get('p24'),))
         response.delete_cookie('p24')
     return {}
 

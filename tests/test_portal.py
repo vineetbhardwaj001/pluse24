@@ -8,7 +8,7 @@ class Portal(unittest.TestCase):
     def setUp(self):
         temp=tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        scope=patch.multiple(m,DB=temp.name+'/test.db',DEMO=True,codes={})
+        scope=patch.multiple(m,DB=temp.name+'/test.db',DATABASE_URL=None,DEMO=True,codes={})
         scope.start()
         self.addCleanup(scope.stop)
         m.init_db()
@@ -54,3 +54,13 @@ class Portal(unittest.TestCase):
         result=m.exam.parse(b'Test\nCSE 2027 CGPA: 8.5\nNode.js React SQL','txt')
         self.assertEqual(result['cgpa'],'8.5')
         self.assertEqual(len(result['skills']),3)
+
+    def test_postgres_query_placeholders(self):
+        class Connection:
+            def execute(self,sql,params):
+                self.query=(sql,params)
+                return self
+        connection=Connection()
+        with patch.object(m,'DATABASE_URL','postgresql://example'):
+            m.execute(connection,'select * from users where email=?',('demo@example.org',))
+        self.assertEqual(connection.query,('select * from users where email=%s',('demo@example.org',)))

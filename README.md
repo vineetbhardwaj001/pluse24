@@ -10,7 +10,7 @@ To try the demo, choose Upload resume, enter a test email, then enter the local 
 
 ## Deploy on Render
 
-Create a Blueprint using `pluse24/pluse24/render.yaml`. It builds the frontend and Python service, runs in live mode, and stores SQLite data on a persistent disk. Set the required `RESEND_KEY` and `MAIL_FROM` values when prompted so sign-in codes can be delivered. The service uses Render's paid Starter plan for persistent storage.
+Create a Blueprint using `render.yaml` at the repository root. It provisions a Free web service and a separate Render Postgres database, then connects them through `DATABASE_URL`. Set the required `RESEND_KEY` and `MAIL_FROM` values when prompted so sign-in codes can be delivered. The Free Postgres database expires after 30 days; upgrade it before expiration to retain account data.
 
 ## Code map
 
