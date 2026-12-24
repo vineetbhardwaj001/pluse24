@@ -4,6 +4,7 @@ import {Search,FileText,Zap,Layers,CircleChevronRight,Bell,User,ArrowRight,Inbox
 import {Landing,Logo,Stamp,go} from './brand.jsx'
 import {Jobs,Auto,Review,Tracker,Round} from './workspace.jsx'
 import './site.css'
+import {HubNav,DeveloperHub,hubPages} from './developer.jsx'
 
 async function api(path,data){
  const file=data instanceof Blob
@@ -64,14 +65,14 @@ function App(){
  return ()=>{removeEventListener('hashchange',changed);clearInterval(timer)}},[])
  useEffect(()=>{if(state){document.title='PULSE24 · '+(page==='home'?'Fresh jobs. 24 hours.':page);document.querySelector('main')?.focus({preventScroll:true});if(page==='process')document.getElementById('process')?.scrollIntoView();else scrollTo(0,0)}},[hash,!!state])
  const Page=Object.hasOwn(pages,page)?pages[page]:null
+ const hub=hubPages.includes(page)
  const signin=page==='login'||(!state?.user&&Page&&page!=='jobs')
  const props={state,run,send,param,api,refresh}
  return <><a className="skip" href="#content" onClick={e=>{e.preventDefault();document.querySelector('main')?.focus()}}>Skip to content</a>
  {error&&<div role="alert">{error} <button onClick={()=>state?warn(''):run(refresh)}>{state?'Dismiss':'Retry'}</button></div>}
  {busy&&<div role="status" className="loading">Working…</div>}
  {!state?<div className="loader"><Stamp/></div>:<main tabIndex={-1} id="content">
- {signin?<Login key={hash} {...props} redirect={async()=>{await refresh();go(page==='login'?'jobs':hash)}}/>:Page?<><header className="appNav"><Logo/><nav>{nav.map(([url,name,Icon])=><a key={url} aria-current={(page===url||page==='review'&&url==='auto')?'page':undefined} href={'#'+url}><Icon/>{name}</a>)}</nav><a href="#applications" aria-label="Application updates"><Bell/></a><a href={state.user?'#profile':'#login'} aria-label="Account"><User/></a></header>
- <article key={hash}>{state.demo&&<small className="demo">LOCAL DEMO · Sample jobs and assessments · No external submissions</small>}<Page {...props}/></article></>:<Landing state={state}/>}</main>}</>
+ {signin?<Login key={hash} {...props} redirect={async()=>{await refresh();go(page==='login'?'jobs':hash)}}/>:hub?<><HubNav page={page} state={state}/><DeveloperHub page={page} param={param} hash={hash} {...props}/></>:Page?<><HubNav page={page} state={state}/><article key={hash}>{state.demo&&<small className="demo">LOCAL DEMO · Sample jobs and assessments · No external submissions</small>}<Page {...props}/></article></>:<Landing state={state}/>}</main>}</>
 }
 createRoot(document.getElementById('root')).render(<App/>)
 import './mobile.css'

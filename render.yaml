@@ -17,6 +17,18 @@ services:
           property: connectionString
       - key: PUBLIC_URL
         value: https://pluse24.aarohai.cc
+      - key: LEVER
+        value: drivetrain
+      - key: ASHBY
+        value: secfix
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: GEMINI_REFRESH_SECONDS
+        value: 3600
+      - key: YOUTUBE_API_KEY
+        sync: false
       - key: RESEND_KEY
         sync: false
       - key: MAIL_FROM

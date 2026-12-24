@@ -6,7 +6,7 @@ from fastapi import FastAPI,Request,Response,HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel,Field
-from . import catalog as c, screening as exam, delivery
+from . import catalog as c, screening as exam, delivery, developer
 
 ROOT=Path(__file__).resolve().parents[1]
 load_dotenv(ROOT/'.env')
@@ -46,6 +46,8 @@ def refresh(stop):
     global feed,errors
     while not stop.is_set():
         feed,errors=c.fetch_jobs()
+        try: refresh_developer()
+        except Exception: pass
         try:
             with connection() as con,con:
                 execute(con,'DELETE FROM rate_limits WHERE window_start<?',(time.time()-86400,))
@@ -59,6 +61,7 @@ def init_db():
         con.execute('CREATE TABLE IF NOT EXISTS sessions(id text primary key,email text,expires double precision)')
         con.execute('CREATE TABLE IF NOT EXISTS credentials(email text primary key references users(email) on delete cascade,salt text not null,digest text not null,created_at double precision not null)')
         con.execute('CREATE TABLE IF NOT EXISTS rate_limits(key text primary key,window_start double precision not null,count integer not null)')
+        developer.init(con)
         con.execute('CREATE INDEX IF NOT EXISTS idx_sessions_email_expires ON sessions(email,expires)')
         con.execute('CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires)')
         con.execute('CREATE INDEX IF NOT EXISTS idx_rate_limits_window ON rate_limits(window_start)')
@@ -122,8 +125,8 @@ async def headers(req,call):
     if content_length>10485760:
         return JSONResponse({'detail':'10 MB maximum'},413)
     res=await call(req)
-    res.headers.update({'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
-        'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'",
+    res.headers.update({'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin',
+        'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; base-uri 'none'",
         'Cache-Control':'no-store' if req.url.path.startswith('/api') else 'no-cache'})
     return res
 
@@ -148,11 +151,13 @@ def jobs():
     now=time.time()
     return [j for j in (c.demo_jobs(now) if DEMO else feed) if 0<=now-j['posted']<86400]
 
+refresh_developer=developer.setup(app,connection,execute,user,rate_limit)
+
 @app.get('/api/state')
 def state(req:Request):
     rate_limit(req,'state:ip',300,60)
     u=user(req,True)
-    return dict(demo=DEMO,user=visible(u),jobs=sorted([{**j,'match':c.match(u['profile'],j) if u else 0} for j in jobs()],key=lambda j:(-j['match'],-j['posted'])),errors=errors,tracks=c.TRACKS,stacks=c.STACKS,configured=DEMO or bool(list(c.sources())))
+    return dict(demo=DEMO,user=visible(u),jobs=sorted([{**j,'match':c.match(u['profile'],j) if u else 0} for j in jobs()],key=lambda j:(-j['match'],-j['posted'])),errors=errors,tracks=c.TRACKS,stacks=c.STACKS,configured=DEMO or bool(list(c.sources())) or bool(os.getenv("GEMINI_API_KEY")))
 
 def valid_auth(data):
     email=str(data.get('email','')).strip().lower()

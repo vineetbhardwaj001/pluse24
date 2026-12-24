@@ -24,7 +24,7 @@ Create or sync a Blueprint using `render.yaml` at the repository root. It provis
 
 Start.cmd creates .env from .env.example when missing. Keep it private. Restart after editing. MODE=demo is the default. MODE=live uses DATABASE_URL when set and secure cookies. Accounts use passwords; email verification is disabled. Rate limits are stored in the database and shared across app workers. Set PUBLIC_URL to the deployed HTTPS domain for notification links. RESEND_KEY and a verified MAIL_FROM are needed only for optional emails. Back up PostgreSQL separately; local SQLite uses a filename prefix in DATABASE.
 
-ASHBY, GREENHOUSE and LEVER accept comma-separated employer board slugs. Use only approved boards. The service polls every five minutes. It discards undated and expired jobs, screens titles and locations and deduplicates company/title/location. It cannot establish employer legitimacy by itself. These links take candidates to the hiring site. The source directory on the landing page is illustrative.
+ASHBY, GREENHOUSE and LEVER accept comma-separated employer board slugs. Use only approved boards. The service polls these boards every five minutes. It discards undated and expired jobs, screens titles and locations and deduplicates company/title/location. Optional Gemini Search discovery runs at most once per `GEMINI_REFRESH_SECONDS` (default 3600), requires `GEMINI_API_KEY`, and accepts only candidate job URLs cited by Google Search grounding on approved job-board hosts. Gemini results still require review; dates and job details can be incomplete or stale. Applications open on the original job listing. The source directory on the landing page is illustrative.
 
 FEED_URL can supply vetted partner jobs as a JSON array over HTTPS. EMPLOYER_HOSTS allowlists exact destination hosts separated by commas. Each record needs company, title, location, url, posted (ISO with timezone or Unix seconds), track (one of the five UI names) and skills (string array). Optional fields include min, streams, description, mode, salary and partner. Only partner=true enables in-app live applications when PARTNER_URL and PARTNER_TOKEN are configured. The partner receives a bearer-authenticated JSON POST containing job URLs, profile, email and token, with the token as Idempotency-Key. Expect accepted=true and optional slot. Verify this contract with your partner. No unofficial application automation.
 
@@ -33,3 +33,12 @@ Optional WhatsApp delivery requires a full HTTPS Meta messages endpoint in META_
 ## Boundaries
 
 MVP. Profile extraction uses patterns and a skill dictionary, so review fields before saving. Scanned PDFs need pasted text. The app stores extracted profile data in the configured database and does not archive raw resumes. Assessment questions are practice content without proctoring. Private job network feeds, employer-side integrations, verified notifications, durable queues, recruiter dashboards, production load and compliance review require additional work before a public launch.
+
+## Developer Intelligence hub
+- Home now opens Today; Jobs, Resume, Applications and Round 1 remain accessible.
+- Set GEMINI_API_KEY on Render to discover cited engineering articles and developer tools. Results are cached in PostgreSQL, with a daily refresh while the service is awake and an hourly retry after errors. Until a successful fetch, curated starter items are clearly identified.
+- Set YOUTUBE_API_KEY (YouTube Data API v3) for embeddable lesson tutorials in English/Hindi. Without it, lessons link to YouTube search and official documentation. No client-side API keys.
+- Course completion stores assignments and validates multiple-choice knowledge checks server-side. Assignments are self-reported, not instructor-graded. Complete all modules with a named profile to issue a certificate. Public verification uses a random certificate ID, PDF download is owner-only and includes a verification QR code.
+- Instagram: no scraping or automatic ingestion. Only approved official integrations should be added.
+- Free Render web instances sleep; a guaranteed daily background refresh requires an always-on service or an independently configured scheduler.
+- Build: npm run build. Deploy using existing Render service and PostgreSQL migrations run on startup. Check /health, /api/developer, then sign in and complete a lesson.
