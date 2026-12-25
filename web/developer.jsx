@@ -1,11 +1,12 @@
 import React,{useState,useEffect} from 'react'
-import {ArrowRight,ArrowUpRight,ArrowLeft,Bookmark,BookOpen,BrainCircuit,Briefcase,CalendarDays,Check,ChevronDown,ChevronRight,Code2,Cpu,Database,FileText,Globe,Layers,Link as LinkIcon,Menu,Monitor,Search,Server,ShieldCheck,Cloud,Terminal,User,Wrench,Clock,GraduationCap,Newspaper,Sparkles,GitBranch,PanelTop,Bot,ClipboardCheck,MessageSquare,Network,X,Play,Download,ExternalLink,Filter} from 'lucide-react'
+import {ArrowRight,ArrowUpRight,ArrowLeft,Bookmark,BookOpen,BrainCircuit,Briefcase,CalendarDays,Check,ChevronDown,ChevronRight,Code2,Cpu,Database,FileText,Globe,Layers,Link as LinkIcon,Menu,Monitor,Search,Server,ShieldCheck,Cloud,Terminal,User,Wrench,Clock,GraduationCap,Newspaper,Sparkles,GitBranch,Github,PanelTop,Bot,ClipboardCheck,MessageSquare,Network,X,Play,Download,ExternalLink,Filter} from 'lucide-react'
 import {Logo,go} from './brand.jsx'
 import './developer.css'
 import {ToolGuide,TutorPanel,LessonVideo} from './tool-learning.jsx'
 import {latestLearning,resumeCourse,activityWrites} from './learning-resume.js'
 
-const icons={ai:Cpu,backend:Server,cloud:Cloud,frontend:Code2,opensource:GitBranch,cpu:Cpu,server:Server,code:Code2,github:GitBranch,bot:Bot,link:LinkIcon,browser:PanelTop,layers:Layers}
+const icons={ai:Cpu,backend:Server,cloud:Cloud,frontend:Code2,opensource:Github,cpu:Cpu,server:Server,code:Code2,github:Github,bot:Bot,link:LinkIcon,browser:PanelTop,layers:Layers}
+const artAssets={dish:'/assets/satellite-dish.png',books:'/assets/books.png',backend:'/assets/backend-development.png',server:'/assets/http-rest.png',ai:'/assets/ai-robot.png',frontend:'/assets/frontend.png',cloud:'/assets/cloud-devops.png'}
 const Icon=({name,...props})=>{const C=icons[name]||Layers;return <C {...props}/>}
 const nav=[['home','Today',CalendarDays],['feed','Feed',Newspaper],['academy','Academy',GraduationCap],['tools','AI Tools',Sparkles],['jobs','Jobs',Briefcase]]
 const more=[['practice','Practice hub'],['opensource','Open source'],['certificates','Your certificates'],['verify','Verify certificate'],['resume','Resume'],['auto','Auto-apply'],['applications','Applications'],['round','Round 1'],['landing','Landing page']]
@@ -24,15 +25,15 @@ const Badge=({children})=><span className="hubBadge">{children}</span>
 const Seal=()=> <span className="hubSeal"><i/>24</span>
 const Stub=()=> <aside className="ticketStub"><Seal/><span className="hubBarcode"/></aside>
 const Ticket=({children,cream=false,extra=''})=><div className={'hubTicket '+(cream?'cream ':'')+extra}><div className="ticketBody">{children}</div><Stub/></div>
-const Art=({kind='server',className=''})=><div className={'hubArt '+kind+' '+className} aria-hidden="true"><span className="artSun"/>{kind==='dish'?<><div className="mountains"/><div className="dish"><div className="dishPlate"/><div className="dishArm"/><div className="dishStand"/></div></>:kind==='backend'?<><Terminal className="artTerminal"/><Database className="artDatabase"/></>:kind==='books'?<><BookOpen className="artMain"/><Layers className="artSecondary"/></>:kind==='mountain'?<div className="mountains"/>:<><Icon name={kind} className="artMain"/>{kind==='server'&&<Server className="artSecondary"/>}</>}</div>
+const Art=({kind='server',className=''})=>{const image=artAssets[kind];return <div className={'hubArt '+kind+' '+(image?'assetArt ':'')+className} aria-hidden="true">{image?<img className="artAsset" src={image} alt="" loading={kind==='dish'?'eager':'lazy'} decoding="async"/>:<><span className="artSun"/>{kind==='backend'?<><Terminal className="artTerminal"/><Database className="artDatabase"/></>:kind==='mountain'?<div className="mountains"/>:<><Icon name={kind} className="artMain"/>{kind==='server'&&<Server className="artSecondary"/>}</>}</>}</div>}
 const Row=({icon:C,title,description,href,onClick,number,tag})=>{const content=<>{number&&<span className="rowNum">{number}</span>}<C className="hubRowIcon"/><div><strong>{title}</strong>{description&&<p>{description}</p>}</div>{tag&&<Badge>{tag}</Badge>}<ArrowRight className="rowArrow"/></>;return href?<a className="hubRow" href={href}>{content}</a>:<button className="hubRow" onClick={onClick}>{content}</button>}
 const list=(data,q)=>data.filter(x=>JSON.stringify(x).toLowerCase().includes(q.toLowerCase()))
 const courseName=(d,id)=>d.courses.find(c=>c.id===id)?.short||id
 const topicName=(d,id)=>d.topics.find(t=>t.id===id)?.name||id
 const firstLesson=(d,c)=>resumeCourse(d,c).index
-function Today({d,state}){
+function Today({d}){
  const {course:c,index:i,started,complete,href}=latestLearning(d)
- return <><section className="todayHero"><div><div className="mono">DAILY DASHBOARD {d.checked?<Badge>RESEARCHED</Badge>:<Badge>STARTER PICKS</Badge>}</div><h1>Your daily pulse<span>.</span></h1><p>Discover. Learn. Build. Get hired.</p></div><Art kind="dish"/></section><section className="todayGrid"><div><h2>Today’s Picks</h2>{d.topics.map((t,i)=><Row key={t.id} number={'0'+(i+1)} icon={icons[t.icon]||Layers} title={t.name} href={'#topic/'+t.id}/>)}</div><div className="todayTickets"><Ticket><Clock className="ticketClock"/><div><h3>DISCOVER<br/>TODAY’S PICKS</h3><a href="#feed">Explore today’s picks <ArrowRight/></a></div></Ticket><Ticket cream><Art kind="books"/><div><h3>{complete?'COURSE COMPLETED':started?'CONTINUE LEARNING':'START LEARNING'}</h3><div className="mono">{c.short.toUpperCase()}</div><h4>{c.modules[i].title}</h4><Btn href={href}>{complete?'Review course':started?'Resume course':'Start course'} <ArrowRight/></Btn></div></Ticket></div></section><div className="todayBottom"><strong>{state.jobs.length?'Fresh jobs? Find your match.':'No fresh jobs? Keep building.'} <em>///</em></strong><Btn href="#jobs"><Briefcase/> Browse jobs <ArrowRight/></Btn><Btn href="#practice"><Code2/> Practice Hub <ArrowRight/></Btn><Btn href="#tools"><Wrench/> Explore AI tools <ArrowRight/></Btn></div></>
+ return <><section className="todayHero"><div><div className="mono">DAILY DASHBOARD <Badge>PREVIEW</Badge></div><h1>Your daily pulse<span>.</span></h1><p>Discover. Learn. Build. Get hired.</p></div><Art kind="dish"/></section><section className="todayGrid"><div><h2>Today’s Picks</h2>{d.topics.map((t,i)=><Row key={t.id} number={'0'+(i+1)} icon={icons[t.icon]||Layers} title={t.name} href={'#topic/'+t.id}/>)}</div><div className="todayTickets"><Ticket><div className="dailyClock" aria-hidden="true"><Clock/><b>24h</b></div><div><h3>DISCOVER<br/>TODAY’S PICKS</h3><a href="#feed">Explore today’s picks <ArrowRight/></a></div></Ticket><Ticket cream><Art kind="books"/><div><h3>CONTINUE LEARNING</h3><div className="mono">{c.short.toUpperCase()}</div><h4>{c.modules[i].title}</h4><Btn href={href}>Resume course <ArrowRight/></Btn></div></Ticket></div></section><div className="todayBottom"><strong>No fresh jobs? Keep building. <em>///</em></strong><Btn href="#jobs"><Briefcase/> Browse jobs <ArrowRight/></Btn><Btn href="#practice"><Code2/> Practice Hub <ArrowRight/></Btn><Btn href="#tools"><Wrench/> Explore AI tools <ArrowRight/></Btn></div></>
 }
 function Topic({d,param,save}){
  const t=d.topics.find(x=>x.id===param)||d.topics[1],c=d.courses.find(x=>x.id===t.id)||d.courses[0],m=c.modules[0]
@@ -123,7 +124,7 @@ export function DeveloperHub({page,param,hash,state,api,run}){
  if(error)return <div className="hubMain"><p role="status">{error}</p><Btn onClick={()=>{setError('');refresh().catch(e=>setError(e.message))}}>Retry</Btn></div>
  if(!d)return <div className="hubMain" role="status">Loading developer intelligence…</div>
  const c=d.courses.find(x=>x.id===param)||d.courses[0],index=Math.max(0,Math.min(c.modules.length-1,Math.floor(Number(hash.split('/')[2])||0)))
- const props={d,state,param,save,api,refresh,run,c,index}
+ const props={d,state,param,hash,save,api,refresh,run,c,index}
  const Page={home:Today,topic:Topic,feed:Feed,academy:Academy,course:Course,lesson:Lesson,tools:Tools,tool:ToolGuide,opensource:OpenSource,practice:Practice,certificates:Certificates,verify:Verify}[page]
  return <div className="hubMain routeEnter" key={hash}>{page==='lesson'&&activityError&&<p role="status">{activityError}</p>}<Page key={hash} {...props}/></div>
 }

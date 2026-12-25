@@ -4,6 +4,7 @@
 [role=alert] button{text-decoration:underline;margin-left:1em}
 .loading{background:var(--ink)}
 .loader{display:grid;place-items:center;height:100dvh;background:var(--ink);color:var(--bone);font-size:3rem}
+.loader img{width:clamp(7rem,18vw,12rem);height:auto;animation:spin 2.4s linear infinite}
 .loader .stamp:before{color:var(--red);animation-duration:1s}
 header.appNav{font-size:1.55vw}
 .appNav .logo{font-size:2.8vw;padding-right:2vw;border-right:var(--line)}

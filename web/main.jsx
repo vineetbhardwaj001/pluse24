@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client'
-import {useEffect,useState,useRef} from 'react'
-import {Search,FileText,Zap,Layers,CircleChevronRight,Bell,User,ArrowRight,Inbox,Upload,Mail,MessageCircle} from 'lucide-react'
+import {Component,useEffect,useState,useRef} from 'react'
+import {ArrowRight,Inbox,Mail,MessageCircle} from 'lucide-react'
 import {Landing,Logo,Stamp,go} from './brand.jsx'
 import {Jobs,Auto,Review,Tracker,Round} from './workspace.jsx'
 import './site.css'
@@ -10,10 +10,28 @@ import {resolveRoute} from './routes.js'
 
 async function api(path,data){
  const file=data instanceof Blob
- const r=await fetch('/api/'+path,data===undefined?{}:{method:'POST',headers:{'x-pulse':'1','Content-Type':file?'application/octet-stream':'application/json'},body:file?data:JSON.stringify(data)})
- const value=await r.json()
- if(!r.ok) throw Error(Array.isArray(value.detail)?value.detail[0].loc.at(-1)+' · '+value.detail[0].msg:value.detail)
+ const controller=new AbortController()
+ const timer=setTimeout(()=>controller.abort(),20000)
+ let r,value
+ try{
+  r=await fetch('/api/'+path,{signal:controller.signal,...(data===undefined?{}:{method:'POST',headers:{'x-pulse':'1','Content-Type':file?'application/octet-stream':'application/json'},body:file?data:JSON.stringify(data)})})
+  try{value=await r.json()}catch{throw Error('PULSE24 returned an unexpected response.')}
+ }catch(error){
+  throw handleApiError(error)
+ }finally{
+  clearTimeout(timer)
+ }
+ if(!r.ok){
+  const detail=Array.isArray(value?.detail)?value.detail[0]?.loc?.at(-1)+' · '+value.detail[0]?.msg:value?.detail
+  throw Error(typeof detail==='string'?detail:'The request could not be completed.')
+ }
  return value
+}
+function handleApiError(error){
+ if(error?.message==='PULSE24 returned an unexpected response.')return error
+ if(error?.name==='AbortError')return Error('Request timed out. Please try again.')
+ if(error instanceof TypeError)return Error('Unable to reach PULSE24. Check your connection.')
+ return error instanceof Error?error:Error('An unexpected error occurred. Please try again.')
 }
 function Login({state,run,redirect,page}){
  const register=page==='signup'
@@ -46,7 +64,6 @@ export function Preferences({state,send,threshold=state.user.threshold}){
  return <div>{[['email',Mail,'Email'],['whatsapp',MessageCircle,'WhatsApp']].map(([key,Icon,title])=><label className="switch" key={key}><Icon/>{title}<input type="checkbox" role="switch" checked={u.prefs[key]} onChange={e=>send('settings',{...u.prefs,threshold,[key]:e.target.checked})}/></label>)}</div>
 }
 const pages={jobs:Jobs,auto:Auto,review:Review,applications:Tracker,round:Round,resume:Resume,profile:AccountProfile}
-const nav=[['jobs','Jobs',Search],['resume','Resume',FileText],['auto','Auto-apply',Zap],['applications','Applications',Layers],['round','Round 1',CircleChevronRight]]
 function App(){
  const [rawHash,route]=useState(location.hash.slice(1)),[state,set]=useState(null),[error,warn]=useState(''),[busy,wait]=useState(false)
  const running=useRef(false),version=useRef(0)
@@ -59,6 +76,13 @@ function App(){
  addEventListener('hashchange',changed);run(refresh)
  const timer=setInterval(()=>{if(!document.hidden&&!running.current)refresh().catch(()=>warn('Refresh failed. Check your connection.'))},60000)
  return ()=>{removeEventListener('hashchange',changed);clearInterval(timer)}},[])
+ useEffect(()=>{
+  const onError=()=>warn('An unexpected error occurred. Try again or reload the page.')
+  const onRejection=()=>warn('A background request failed. Check your connection and try again.')
+  addEventListener('error',onError)
+  addEventListener('unhandledrejection',onRejection)
+  return ()=>{removeEventListener('error',onError);removeEventListener('unhandledrejection',onRejection)}
+ },[])
  useEffect(()=>{if(state){document.title='PULSE24 · '+(page==='landing'||page==='process'?'Discover. Learn. Build. Get hired.':page==='home'?'Your daily pulse':page);document.querySelector('main')?.focus({preventScroll:true});if(page==='process')document.getElementById('process')?.scrollIntoView();else {window.scrollTo({top:0,left:0,behavior:'instant'});requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'instant'}))}}},[hash,!!state])
  useEffect(()=>{if(state&&rawHash!==hash){history.replaceState(null,'',location.pathname+location.search+'#'+hash);route(hash)}},[state,rawHash,hash])
  const Page=Object.hasOwn(pages,page)?pages[page]:null
@@ -68,9 +92,17 @@ function App(){
  return <><a className="skip" href="#content" onClick={e=>{e.preventDefault();document.querySelector('main')?.focus()}}>Skip to content</a>
  {error&&<div role="alert">{error} <button onClick={()=>state?warn(''):run(refresh)}>{state?'Dismiss':'Retry'}</button></div>}
  {busy&&<div role="status" className="loading">Working…</div>}
- {!state?<div className="loader"><Stamp/></div>:<main tabIndex={-1} id="content">
- {signin?<Login key={hash} {...props} redirect={async()=>{await refresh();go('home')}}/>:hub?<><HubNav page={page} state={state}/><DeveloperHub key={state.user?.email||'guest'} page={page} param={param} hash={hash} {...props}/></>:Page?<><HubNav page={page} state={state}/><article className={page==="profile"?"profileArticle routeEnter":"routeEnter"} key={hash}>{state.demo&&<small className="demo">LOCAL DEMO · Sample jobs and assessments · No external submissions</small>}<Page {...props}/></article></>:<Landing key='landing' state={state}/>}</main>}</>
+ {!state?<div className="loader" role="status" aria-label="Loading PULSE24"><img src="/assets/loading-rays.png" alt=""/></div>:<main tabIndex={-1} id="content">
+ <AppErrorBoundary key={hash}>{signin?<Login {...props} redirect={async()=>{await refresh();go('home')}}/>:hub?<><HubNav page={page} state={state}/><DeveloperHub key={state.user?.email||'guest'} page={page} param={param} hash={hash} {...props}/></>:Page?<><HubNav page={page} state={state}/><article className={page==="profile"?"profileArticle routeEnter":"routeEnter"}>{state.demo&&<small className="demo">LOCAL DEMO · Sample jobs and assessments · No external submissions</small>}<Page {...props}/></article></>:<Landing state={state}/>}</AppErrorBoundary></main>}</>
 }
-createRoot(document.getElementById('root')).render(<App/>)
+class AppErrorBoundary extends Component{
+ constructor(props){super(props);this.state={failed:false}}
+ static getDerivedStateFromError(){return {failed:true}}
+ render(){
+  if(this.state.failed)return <main className="routeEnter" role="alert"><h1>PULSE24 hit an unexpected error.</h1><p>Refresh the page or try again in a moment.</p><button className="btn" onClick={()=>location.reload()}>Reload PULSE24</button></main>
+  return this.props.children
+ }
+}
+createRoot(document.getElementById('root')).render(<AppErrorBoundary><App/></AppErrorBoundary>)
 import './mobile.css'
 
