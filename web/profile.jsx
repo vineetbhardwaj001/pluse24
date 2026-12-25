@@ -1,5 +1,5 @@
 import {useEffect,useState,useRef} from 'react'
-import {ArrowRight,ArrowUpRight,Award,Bookmark,BookOpen,Check,Download,FileText,LogOut,Mail,MessageCircle,Pencil,ShieldCheck,SlidersHorizontal,UserRound,Laptop,Link as LinkIcon,X} from 'lucide-react'
+import {ArrowRight,ArrowUpRight,Award,Bookmark,BookOpen,Check,Download,FileText,LogOut,Mail,MessageCircle,Pencil,ShieldCheck,SlidersHorizontal,Laptop,Link as LinkIcon,X} from 'lucide-react'
 import './profile.css'
 import {latestLearning,activityWrites} from './learning-resume.js'
 
@@ -8,7 +8,7 @@ function validLink(value){try{const u=new URL(value);return ['http:','https:'].i
 function ProfileTicket({profile,email,onEdit}){
  const name=profile.name||email.split('@')[0],initials=(name.trim().split(/\s+/).slice(0,2).map(s=>s[0]).join('')||'P').toUpperCase()
  const meta=[profile.education,profile.stream,profile.year].filter(Boolean)
- return <div className="accountTicket"><div className="accountTicketMain"><div className="accountTicketLabel">PROFILE</div><div className="accountTicketContent"><div className="accountAvatar"><UserRound strokeWidth={1.65}/><b>{initials}</b></div><div className="accountIdentity"><h2>{name}</h2><p>{meta.length?meta.join('  ·  '):'Complete your career profile'}</p><small>{email}</small></div><button className="accountOutline" type="button" onClick={onEdit}><Pencil/> Edit profile</button></div></div><div className="accountTicketStub" aria-hidden="true"><span className="accountSeal"><i/>24</span><span className="accountBarcode"/></div></div>
+ return <div className="accountTicket"><div className="accountTicketMain"><div className="accountTicketLabel">PROFILE</div><div className="accountTicketContent"><div className="accountAvatar" aria-hidden="true"><b>{initials}</b></div><div className="accountIdentity"><h2>{name}</h2><p>{meta.length?meta.join('  ·  '):'Complete your career profile'}</p><small>{email}</small></div><button className="accountOutline" type="button" onClick={onEdit}><Pencil/> Edit profile</button></div></div><div className="accountTicketStub" aria-hidden="true"><span className="accountSeal"><i/>24</span><span className="accountBarcode"/></div></div>
 }
 function EditProfile({profile,run,api,refresh,close}){
  const dialog=useRef(null),[formError,setFormError]=useState(""),[saving,setSaving]=useState(false)

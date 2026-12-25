@@ -92,7 +92,7 @@ function App(){
  return <><a className="skip" href="#content" onClick={e=>{e.preventDefault();document.querySelector('main')?.focus()}}>Skip to content</a>
  {error&&<div role="alert">{error} <button onClick={()=>state?warn(''):run(refresh)}>{state?'Dismiss':'Retry'}</button></div>}
  {busy&&<div role="status" className="loading">Working…</div>}
- {!state?<div className="loader" role="status" aria-label="Loading PULSE24"><img src="/assets/loading-rays.png" alt=""/></div>:<main tabIndex={-1} id="content">
+ {!state?<div className="loader" role="status" aria-label="Loading PULSE24"><img src="/assets/loading-rays.webp" alt=""/></div>:<main tabIndex={-1} id="content">
  <AppErrorBoundary key={hash}>{signin?<Login {...props} redirect={async()=>{await refresh();go('home')}}/>:hub?<><HubNav page={page} state={state}/><DeveloperHub key={state.user?.email||'guest'} page={page} param={param} hash={hash} {...props}/></>:Page?<><HubNav page={page} state={state}/><article className={page==="profile"?"profileArticle routeEnter":"routeEnter"}>{state.demo&&<small className="demo">LOCAL DEMO · Sample jobs and assessments · No external submissions</small>}<Page {...props}/></article></>:<Landing state={state}/>}</AppErrorBoundary></main>}</>
 }
 class AppErrorBoundary extends Component{

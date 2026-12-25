@@ -5,7 +5,9 @@
   "scripts": {
     "build": "node build.mjs",
     "start": "python -m uvicorn server.main:app --host 127.0.0.1 --port 8080",
-    "test": "python -m unittest discover tests"
+    "test": "node --test tests/routes.test.mjs tests/learning-resume.test.mjs && python -m unittest discover tests",
+    "test:web": "node --test tests/routes.test.mjs tests/learning-resume.test.mjs",
+    "test:server": "python -m unittest discover tests"
   },
   "dependencies": {
     "react": "19.3.1",

@@ -13,6 +13,7 @@ function useTime(){
 export function Jobs({state,send,param}){
  const u=state.user
  const [q,set]=useState(''),[id,select]=useState(''),[f,filter]=useState({track:state.tracks[param]}),[sheet,show]=useState(false)
+ const filterTrigger=useRef(null)
  const now=useTime()
  const update=(k,v)=>filter({...f,[k]:v})
  const jobs=state.jobs.filter(j=>now-j.posted<(f.hours||24)*3600 && [j.company,j.title,j.location,...j.skills].join(' ').toLowerCase().includes(q.toLowerCase()) && ['track','mode','source'].every(k=>!f[k]||j[k]===f[k]) && (!f.saved||u?.saved.includes(j.id)))
@@ -24,8 +25,8 @@ export function Jobs({state,send,param}){
  const applied=u?.apps.find(a=>a.id===j?.id)
  return <><div className="row search"><h1>Verified jobs <BadgeCheck/></h1><input type="search" placeholder="Search by role, company or skill" aria-label="Search jobs" value={q} onChange={e=>set(e.target.value)}/></div>
  {!state.configured&&<p>Connect an approved job feed in .env to load jobs.</p>}{state.errors.length>0&&<p role="alert">Feed unavailable: {state.errors.join(', ')}</p>}
- <button className="outline mobile" onClick={()=>show(true)}><SlidersHorizontal/> Filters</button>
- {sheet&&<Sheet close={()=>show(false)}>{filters}<button className="btn" onClick={()=>show(false)}>Apply filters →</button></Sheet>}
+ <button className="outline mobile" onClick={e=>{filterTrigger.current=e.currentTarget;show(true)}}><SlidersHorizontal/> Filters</button>
+ {sheet&&<Sheet close={()=>show(false)} returnFocus={filterTrigger.current}>{filters}<button className="btn" onClick={()=>show(false)}>Apply filters →</button></Sheet>}
  <div className="split"><aside><div className="desktop">{filters}</div>
  {jobs.map(x=><button className="listing" key={x.id} aria-pressed={x===j} onClick={()=>{select(x.id);if(innerWidth<=760)document.getElementById('detail')?.scrollIntoView()}}>
  <small>{x.company}{state.demo?'':' · '+x.source}</small><strong>{x.title}</strong>{x.location} · {x.mode} · {x.salary}<p>{x.skills.slice(0,4).join(' / ')}</p><div className="row"><small>{clock(Math.max(0,Math.floor(86400+x.posted-now)))} left</small>{u?.profile.name&&<b>{x.match}% Match</b>}</div></button>)}
@@ -39,10 +40,14 @@ export function Jobs({state,send,param}){
  <div className="actions">{applied?<a className="btn" href={'#round/'+applied.token}>View assessment →</a>:state.demo||j.partner?<a className="btn" href={!u||u.profile.name?'#review/'+j.id:'#resume'}>{u&&!u.profile.name?'Upload resume':'Apply Now'} <ArrowRight/></a>:null}
  {j.urls.map(url=><a className="link" key={url} href={url} target="_blank" rel="noreferrer">Apply at {new URL(url).hostname} ↗</a>)}</div></section>:<section className="empty"><Ticket small/><h2>Try a wider time window</h2><p>Every job leaves the feed 24 hours after posting.</p><button className="btn" onClick={clear}>Show last 24 hours</button></section>}</div></>
 }
-function Sheet({children,close}){
+function Sheet({children,close,returnFocus}){
  const ref=useRef()
- useEffect(()=>{ref.current.showModal()},[])
- return <dialog ref={ref} onCancel={close}><button className="close" aria-label="Close" onClick={close}><X/></button>{children}</dialog>
+ useEffect(()=>{
+  const dialog=ref.current
+  dialog?.showModal()
+  return ()=>{if(dialog?.open)dialog.close();returnFocus?.focus()}
+ },[returnFocus])
+ return <dialog ref={ref} aria-label="Job filters" onCancel={event=>{event.preventDefault();close()}}><button className="close" aria-label="Close filters" onClick={close}><X/></button>{children}</dialog>
 }
 export function Auto({state,send}){
  const u=state.user,[v,set]=useState(u.threshold)

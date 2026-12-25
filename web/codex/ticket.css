@@ -1,0 +1,6 @@
+.guideTicketCard{--ticketPaper:#f4f0e7;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.57;background:#eb4b22;color:#111;filter:drop-shadow(0 4px 0 #b83413);transform:rotate(-1deg)}
+.guideTicketCard:before{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at left 17px,var(--ticketPaper) 0 10px,transparent 10.7px) left top/50% 34px repeat-y,radial-gradient(circle at right 17px,var(--ticketPaper) 0 10px,transparent 10.7px) right top/50% 34px repeat-y}
+.guideTicketCard:after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(#25150d78 0 1.2px,transparent 1.4px) right 8% bottom 9%/7px 7px,url(/grain.svg);mix-blend-mode:multiply;opacity:.38}
+.guideTicketPreview{position:absolute;left:8%;top:12%;z-index:5;border:2px solid;padding:.25em .55em;font:800 clamp(10px,1.2vw,17px) var(--mono);letter-spacing:.1em}
+.guideTicketArtwork{position:absolute;z-index:1;left:0;top:-14%;width:110%;height:130%;object-fit:contain}
+@media(max-width:650px){.guideTicketArtwork{left:5%;top:5%;width:90%;height:90%}}

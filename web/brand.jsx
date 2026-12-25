@@ -12,7 +12,7 @@ export function Landing({state}){
  const [pause,setPause]=useState(false)
  const [open,setOpen]=useState(false)
  return <div className={'routeEnter '+(pause?'paused':'')}>
- <header className="landingNav"><Logo/><nav className={open?'open':''}><a href="#jobs">Browse jobs</a><a href="#process">How it works</a><a className="outline" href={state.user?'#home':'#login'}>{state.user?'Dashboard':'Sign in'}</a>{!state.user&&<a className="btn black" href="#signup">Create account</a>}</nav><button className="menu" aria-label="Menu" aria-expanded={open} onClick={()=>setOpen(!open)}><Menu/></button></header>
+ <header className="landingNav"><Logo/><nav aria-label="Main navigation" className={open?'open':''}><a href="#jobs">Browse jobs</a><a href="#process">How it works</a><a className="outline" href={state.user?'#home':'#login'}>{state.user?'Dashboard':'Sign in'}</a>{!state.user&&<a className="btn black" href="#signup">Create account</a>}</nav><button className="menu" aria-label="Menu" aria-expanded={open} onClick={()=>setOpen(!open)}><Menu/></button></header>
  <section className="hero"><strong className="verified"><BadgeCheck/> Developer intelligence &amp; career platform.</strong>
  <h1>Fresh jobs.<br/><span>24 hours.</span></h1><Ticket/>
  <p>Every listing leaves the feed 24 hours after it’s posted.</p>

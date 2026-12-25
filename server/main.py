@@ -125,9 +125,12 @@ async def headers(req,call):
     if content_length>10485760:
         return JSONResponse({'detail':'10 MB maximum'},413)
     res=await call(req)
-    res.headers.update({'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin',
+    security={'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin',
         'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; base-uri 'none'",
-        'Cache-Control':'no-store' if req.url.path.startswith('/api') else 'no-cache'})
+        'Cache-Control':'no-store' if req.url.path.startswith('/api') else ('no-cache' if req.url.path in ('/','/index.html') else 'public, max-age=3600'),
+        'Permissions-Policy':'camera=(), microphone=(), geolocation=()'}
+    if not DEMO: security['Strict-Transport-Security']='max-age=31536000; includeSubDomains'
+    res.headers.update(security)
     return res
 
 def require(condition,msg,status=400):
