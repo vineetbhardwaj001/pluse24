@@ -5,6 +5,17 @@
 .lessonVideoBlock .lessonVideo{aspect-ratio:16/9;min-height:200px}.lessonVideo .videoCopy{padding:1em;text-align:center}.lessonVideo .videoCopy>svg{width:2em;height:2em;color:#e84a20}.lessonVideoCaption{display:grid;gap:.2em;border-bottom:var(--rule);padding:.65em 0}.lessonVideoCaption small{font-size:.75em}.videoChoices{display:grid;gap:.2em;margin:.7em 0}.videoChoices>strong{font-size:.85em}.videoChoices button{display:flex;width:100%;text-align:left;gap:.6em;border:1px solid;padding:.5em;align-items:center}.videoChoices button>svg{flex:none}.videoChoices button>span{display:grid;gap:.2em;min-width:0}.videoChoices button.active{background:#e84a20;color:#111}.videoChoices small{font-size:.7em}.manualVideo{margin:.7em 0}.manualVideo label{display:block;font-size:.8em;margin:.3em 0;font-weight:700}.manualVideo>div{display:flex;gap:.4em}.manualVideo input{font-size:.82em;flex:1}.manualVideo .hubBtn{font-size:.82em;white-space:nowrap}.lessonVideoBlock>small{display:block;font-size:.7em;margin:.4em 0}
 @media(max-width:760px){.learnHero{grid-template-columns:1fr;gap:1em}.learnTicket{max-width:100%;padding:1em}.learnTicket b{font-size:2em}.learnTicket .hubBarcode{height:1em}.learnLayout{display:block}.learnIndex{position:static;border:0;padding:0;display:flex;overflow:auto;gap:.5em;margin-bottom:1em}.learnIndex>strong{display:none}.learnIndex button{white-space:nowrap;border:1px solid;padding:.4em .6em;min-width:max-content}.learnIndex button svg{display:none}.learnPanel,.learnTutor{padding:.8em}.learnFacts{grid-template-columns:1fr}.learnFacts>div+div{border-left:0;border-top:1px solid}.learnModelTable>div{grid-template-columns:1fr;gap:.3em}.learnTutorFilters{grid-template-columns:1fr;gap:0}.manualVideo>div{flex-wrap:wrap}.manualVideo input{flex-basis:100%}.manualVideo .hubBtn{width:100%}.learnStep{align-items:flex-start}.learnStep .mono{padding-top:.1em}}
 @media(prefers-reduced-motion:reduce){.toolCardMain>svg{transition:none!important}}
+.fieldTicketArtwork{aspect-ratio:1.57;background:transparent;filter:none;clip-path:none;transform:none;overflow:visible}
+.fieldTicketArtwork:before,.fieldTicketArtwork:after{display:none}
+.fieldTicketArtwork img{display:block;width:100%;height:100%;object-fit:contain}
+.toolCardMain>img:first-child{width:1.8em;height:1.8em;flex:none;object-fit:contain}
+.lessonVideo .videoPoster,.lessonVideo .videoPlaceholder{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent}
+.lessonVideo .videoPoster{display:block;cursor:pointer}
+.lessonVideo .videoPoster:focus-visible{outline:3px solid #1368bb;outline-offset:3px}
+.lessonVideo .videoPoster img,.lessonVideo .videoPlaceholder>img{display:block;width:100%;height:100%;object-fit:cover}
+.lessonVideo .videoPlaceholder{display:grid;place-items:center}
+.lessonVideo .videoPlaceholder .videoCopy{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;background:#1119;color:#f4f0e7}
+.lessonVideo .videoPlaceholder .videoCopy>svg{color:#f4f0e7}
 
 /* AI tool field guide: print-inspired three-column learning desk. */
 .fieldGuide{--fieldOrange:#cc3c12;--fieldGreen:#00673e;--fieldLine:1px solid #171717;font-size:clamp(14px,1.27vw,20px);color:#101010;padding:0 .1em 2em}

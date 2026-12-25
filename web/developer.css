@@ -100,3 +100,6 @@
 @media print{body:after,.hubNav,.bottomNav,.hubHeading,.certLayout>aside,.certActions,.certLayout select,.skip,.loading{display:none!important}.hubMain,.certLayout{display:block;padding:0;background:white}.certificatePaper{box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}.certBorder{break-inside:avoid} @page{size:landscape;margin:8mm}}
 .ticketStub{border-left:0}
 .academyTop .hubTicket h3{overflow-wrap:anywhere}
+.certificatePaper{background:url('/assets/certificate-frame.png') center/100% 100% no-repeat}
+.certificatePaper:before{display:none}
+.certBorder{border:0}
